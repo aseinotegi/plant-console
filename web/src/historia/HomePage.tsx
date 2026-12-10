@@ -84,15 +84,16 @@ export function HomePage() {
   const coinciden = fotoPlc !== undefined && fotoValor !== undefined && Math.abs(fotoPlc - fotoValor) <= TOLERANCIA_BAR;
 
   const temas = [...live.topics.keys()].filter((t) => !t.startsWith("$SYS")).length;
-  const baseDeDatos = payloadOf(live.get(`${T.services}historian/db`)).value;
+  const latido = live.get(`${T.services}historian/db`);
+  const baseDeDatos = payloadOf(latido).value;
   const enMarcha = servicios.filter((s) => s.estado === "ok").length;
-  const ultimoDato = plc.length ? plc[plc.length - 1][0] : undefined;
+  const latidoT = stamp(latido);
 
   const puertas = [
     { ruta: "plc", titulo: "PLC", texto: `S7 simulado, ${DB1.length} señales` },
     { ruta: "uns", titulo: "UNS", texto: `${temas} temas` },
     { ruta: "mqtt", titulo: "MQTT", texto: `${live.rate} mensajes/s` },
-    { ruta: "historico", titulo: "Histórico", texto: textoDelHistorico(baseDeDatos, ultimoDato, ahora, hace) },
+    { ruta: "historico", titulo: "Histórico", texto: textoDelHistorico(baseDeDatos, latidoT, ahora, hace) },
     { ruta: "arquitectura", titulo: "Arquitectura", texto: `${enMarcha} de ${servicios.length} servicios en marcha` },
   ];
 
