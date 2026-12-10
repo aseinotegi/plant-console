@@ -41,6 +41,9 @@ jobs:
       # casar o se pierde un grupo de pruebas. Quitar pruebas a propósito
       # obliga a bajarlo aquí, de forma visible en el PR.
       - name: npm test (mínimo 90 pruebas, ninguna omitida)
+        # `shell: bash` activa pipefail (`bash -eo pipefail`); sin él Actions
+        # usa `bash -e` y `npm test | tee` saldría con el código de `tee`.
+        shell: bash
         env:
           NODE_OPTIONS: --test-reporter=tap
         run: |
