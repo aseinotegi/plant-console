@@ -164,9 +164,7 @@ main { padding: 18px 20px 28px; max-width: 1560px; margin: 0 auto; }
 .device .tag { fill: var(--ink2); font-size: 0.7px; font-weight: 600; }
 .device .tag.sub { font-weight: 400; fill: var(--ink3); font-size: 0.6px; }
 .device .value { fill: var(--ink1); font-size: 0.78px; font-weight: 600; }
-.device .value.warn { fill: var(--warn); }
-.device .value.bad { fill: var(--alarm); }
-.device .value.live { fill: var(--ink1); }
+.device .value.stale { fill: var(--ink3); text-decoration: line-through; }
 .steel { fill: var(--bg2); stroke: var(--ink3); stroke-width: 0.1; }
 .steel.dark { fill: var(--bg1); }
 .steel.idle { stroke-dasharray: 0.3 0.2; opacity: 0.6; }
@@ -179,11 +177,11 @@ main { padding: 18px 20px 28px; max-width: 1560px; margin: 0 auto; }
 .bushing { fill: var(--line1); stroke: var(--ink3); stroke-width: 0.06; }
 .dial { fill: var(--ink1); stroke: var(--ink3); stroke-width: 0.12; }
 .tick { stroke: var(--bg1); stroke-width: 0.05; }
-.needle { stroke: var(--ink1); stroke-width: 0.1; stroke-linecap: round; transition: transform 0.8s ease; }
-.needle.stale { stroke: var(--nodata); }
+.needle { stroke: var(--bg0); stroke-width: 0.1; stroke-linecap: round; transition: transform 0.8s ease; }
+.needle.stale { stroke: var(--line2); stroke-dasharray: 0.2 0.12; }
 .hub { fill: var(--bg1); }
 .valve { fill: var(--bg2); stroke: var(--ink3); stroke-width: 0.1; }
-.valve.closed { fill: var(--warn); stroke: var(--warn); }
+.valve.closed { fill: var(--ink1); stroke: var(--ink1); }
 .stem { stroke: var(--ink3); stroke-width: 0.1; }
 .handwheel { fill: none; stroke: var(--ink3); stroke-width: 0.12; }
 .bubble { fill: var(--bg1); stroke: var(--ink3); stroke-width: 0.1; }
@@ -200,7 +198,7 @@ main { padding: 18px 20px 28px; max-width: 1560px; margin: 0 auto; }
 .manhole { fill: none; stroke: var(--line2); stroke-width: 0.08; }
 .tank-tag { fill: var(--ink2) !important; font-size: 0.75px !important; font-weight: 600; }
 .tank-level { fill: var(--ink1) !important; font-size: 1.1px !important; font-weight: 650; }
-.tank-level.bad { fill: var(--alarm) !important; }
+.tank-level.bad { fill: var(--ink1) !important; }
 .skid { fill: var(--bg1); stroke: var(--line2); stroke-width: 0.08; }
 .motor { fill: var(--bg2); stroke: var(--ink3); stroke-width: 0.08; }
 .coupling { fill: var(--line2); }
@@ -675,3 +673,8 @@ table.services .num { text-align: right; white-space: nowrap; }
 .senal[data-estado="sinconexion"] .senal-pie .porque { color: var(--ink2); }
 .senal[data-estado="sindato"] .num { color: var(--ink3); }
 .senal[data-estado="sindato"] .analog .pista { border-style: dashed; }
+
+.valor { white-space: nowrap; }
+.valor.caducada .valor-num, .valor.sinconexion .valor-num { color: var(--ink3); text-decoration: line-through; text-decoration-thickness: 1px; }
+.valor.sindato .valor-num { color: var(--ink3); }
+.valor-edad { color: var(--ink3); font-size: var(--t-meta); }

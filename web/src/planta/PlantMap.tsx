@@ -6,6 +6,8 @@
 import { useRef } from "react";
 import { RouteBar, wayTo } from "../robot";
 import { dec } from "../compartido/format";
+import type { Estado } from "../compartido/edad";
+import { useLectura } from "../compartido/useLectura";
 import { type Entry, payloadOf, useLive } from "../compartido/vivo";
 import type { Device, Plant, Point, Zone } from "../compartido/tipos";
 import { HIGH_BAR, T } from "../compartido/topics";
@@ -32,7 +34,7 @@ export function PlantMap({ plant, selected, onSelect }: Props) {
 
   const flowing = num(live.get(T.ft104)) > 1;
   const pumping = payloadOf(live.get(T.p104Run)).value === true;
-  const hot = num(live.get(T.pt104)) > HIGH_BAR;
+  const hot = useLectura(T.pt104, "plc", HIGH_BAR).estado === "alarma";
   const looking = ["inspeccionando", "comprobando", "actuando"].includes(state) ? nearestStop(plant, x, y) : null;
   const seen = looking ? device(looking) : undefined;
   const W = plant.ancho;
@@ -280,11 +282,18 @@ function ScaleBar({ y }: { y: number }) {
   );
 }
 
+function tonoDe(estado: Estado): "" | "alarm" | "warn" | "stale" {
+  if (estado === "alarma") return "alarm";
+  if (estado === "aviso") return "warn";
+  return estado === "caducada" || estado === "sinconexion" ? "stale" : "";
+}
+
 // -- equipment ------------------------------------------------------------------------
 
 function Equipment({ device: d, live, charging }: { device: Device; live: ReturnType<typeof useLive>; charging: boolean }) {
   const entry = d.senal ? live.get(d.senal) : undefined;
   const p = payloadOf(entry);
+  const pt = useLectura(d.senal ?? "", d.id === "PT-104" ? "plc" : undefined, HIGH_BAR);
   switch (d.tipo) {
     case "plc":
       return (
@@ -336,7 +345,7 @@ function Equipment({ device: d, live, charging }: { device: Device; live: Return
           <circle cy={-1.9} r={0.55} className="handwheel" />
           <line x1={-0.55} x2={0.55} y1={-1.9} y2={-1.9} className="stem" />
           <line x1={0} x2={0} y1={-2.45} y2={-1.35} className="stem" />
-          <Value y={-2.9} text={closed ? "Cerrada" : typeof p.value === "string" ? "Abierta" : "—"} tone={closed ? "warn" : ""} />
+          <Value y={-2.9} text={closed ? "Cerrada" : typeof p.value === "string" ? "Abierta" : "—"} />
           <Tag y={1.6} text={d.id} />
         </>
       );
@@ -347,7 +356,7 @@ function Equipment({ device: d, live, charging }: { device: Device; live: Return
       const number = d.id.split("-")[1] ?? "";
       const value = typeof p.value === "number" ? `${dec(p.value, d.id === "LT-101" ? 0 : 1)} ${p.unit ?? ""}` : "—";
       const onPipe = d.id !== "LT-101";
-      const tone = d.id === "PT-104" && num(entry) > HIGH_BAR ? "bad" : "";
+      const tone = d.id === "PT-104" ? tonoDe(pt.estado) : "";
       return (
         <>
           {d.tipo === "caudalimetro" && <rect x={-0.55} y={-0.42} width={1.1} height={0.84} className="element" />}
@@ -414,28 +423,54 @@ function Tag({ y, text, sub }: { y: number; text: string; sub?: string }) {
   );
 }
 
-function Value({ y, text, tone = "" }: { y: number; text: string; tone?: string }) {
+/** Un valor sobre el plano. Lo normal va en gris claro; lo que va mal lleva su marca al lado, no el color en el texto. */
+function Value({ y, text, tone = "" }: { y: number; text: string; tone?: "" | "alarm" | "warn" | "stale" }) {
+  const mark = tone === "alarm" || tone === "warn";
+  const shift = mark ? 0.55 : 0;
   return (
-    <text y={y} className={`value ${tone}`}>
-      {text}
-    </text>
+    <g>
+      {mark && <MarcaMapa x={-(text.length * 0.2 + 0.2)} y={y} tipo={tone === "alarm" ? "alarma" : "aviso"} />}
+      <text y={y} x={shift} className={`value ${tone === "stale" ? "stale" : ""}`}>
+        {text}
+      </text>
+    </g>
   );
 }
 
-function Gauge({ d, live }: { d: Device; live: ReturnType<typeof useLive> }) {
-  const reading = payloadOf(live.get(`${d.senal}/inspeccion`));
+function MarcaMapa({ x, y, tipo }: { x: number; y: number; tipo: "alarma" | "aviso" }) {
+  return (
+    <g transform={`translate(${x - 0.5},${y - 0.78}) scale(0.056)`} className={`m-${tipo}`} aria-hidden>
+      {tipo === "alarma" ? (
+        <>
+          <rect className="f" x="1.5" y="1.5" width="15" height="15" rx="2" />
+          <path className="t" d="M8 4.2h2l-.35 6.2h-1.3zM9 11.6a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3z" />
+        </>
+      ) : (
+        <>
+          <path className="f" d="M9 1.2 17.3 16H.7z" />
+          <path className="t" d="M8.1 6.3h1.8l-.3 5h-1.2zM9 12.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+        </>
+      )}
+    </g>
+  );
+}
+
+function Gauge({ d }: { d: Device; live: ReturnType<typeof useLive> }) {
+  const lectura = useLectura(`${d.senal}/inspeccion`, "foto", HIGH_BAR);
+  const reading = payloadOf(lectura.entry);
   const value = typeof reading.value === "number" ? reading.value : null;
   const [lo, hi] = d.rango ?? [0, 10];
   const angle = value === null ? -135 : -135 + ((Math.min(Math.max(value, lo), hi) - lo) / (hi - lo)) * 270;
-  const good = reading.quality === "good";
+  const good = reading.quality === "good" && lectura.estado !== "caducada" && lectura.estado !== "sinconexion";
   const ticks = Array.from({ length: 11 }, (_, i) => -135 + i * 27);
-  const alarm = d.id === "PI-104" && value !== null && value > HIGH_BAR;
+  const alarm = d.id === "PI-104" && lectura.estado === "alarma";
   const text =
     reading.quality === undefined
       ? "sin foto"
       : value === null
         ? "no legible"
         : `${dec(value, 1)} ${d.unidad ?? ""}`;
+  const tone = alarm ? "alarm" : good ? "" : "stale";
   return (
     <>
       <circle r={0.85} className="dial" />
@@ -444,7 +479,7 @@ function Gauge({ d, live }: { d: Device; live: ReturnType<typeof useLive> }) {
       ))}
       <line x1={0} y1={0.12} x2={0} y2={-0.62} className={`needle ${good ? "" : "stale"}`} transform={`rotate(${angle})`} />
       <circle r={0.1} className="hub" />
-      <Value y={-1.3} text={text} tone={alarm ? "bad" : good ? "" : "warn"} />
+      <Value y={-1.3} text={text} tone={tone} />
       <Tag y={1.7} text={d.id} />
     </>
   );
@@ -463,7 +498,7 @@ function Extinguisher({ d, entry }: { d: Device; entry: Entry | undefined }) {
       ) : (
         <circle cy={-0.1} r={0.34} className="ext-body" />
       )}
-      <Value y={-1.05} text={off ? "Fuera de soporte" : p.value === "OK" ? "OK" : "—"} tone={off ? "warn" : ""} />
+      <Value y={-1.05} text={off ? "Fuera de soporte" : p.value === "OK" ? "En su soporte" : "—"} tone={off ? "warn" : ""} />
       <Tag y={off ? 2.1 : 1.5} text={d.id} />
     </>
   );
@@ -512,7 +547,7 @@ function Pump({ d, live }: { d: Device; live: ReturnType<typeof useLive> }) {
           <path d="M0,0 L0,-0.45 M0,0 L0.39,0.22 M0,0 L-0.39,0.22" />
         </g>
       </g>
-      <Value y={-1.3} text={running ? `En marcha · ${dec(amps, 1)} A` : "Parada"} tone={running ? "live" : ""} />
+      <Value y={-1.3} text={running ? `En marcha · ${dec(amps, 1)} A` : "Parada"} />
       <Tag y={1.7} text={d.id} />
     </>
   );

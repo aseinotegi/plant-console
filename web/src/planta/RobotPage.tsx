@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { Badge, Card, Row } from "../compartido/bits";
+import { Marca } from "../compartido/Marca";
+import { useLectura } from "../compartido/useLectura";
+import { repartir, useEstadoDeReglas } from "../compartido/useReglas";
+import { Valor } from "../compartido/Valor";
 import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { PlantMap } from "./PlantMap";
 import { Photo } from "../vision";
@@ -7,7 +11,7 @@ import { ROBOT_STATE, ago, clock, dec, describe, qualityLabel, qualityTone, reas
 import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
 import type { Device, Plant } from "../compartido/tipos";
 import { usePlant } from "./usePlanta";
-import { T } from "../compartido/topics";
+import { HIGH_BAR, T } from "../compartido/topics";
 
 export function RobotPage() {
   const plant = usePlant();
@@ -87,10 +91,10 @@ function RobotCard() {
   const battery = typeof pose.bateria === "number" ? pose.bateria : null;
   const busy = pose.value === "en-mision" || pose.value === "actuando";
   return (
-    <Card title="robot-01" aside={<Badge tone={busy ? "warn" : "ok"}>{ROBOT_STATE[show(pose.value)] ?? show(pose.value)}</Badge>}>
-      <div className="battery" aria-label={`Batería ${dec(battery, 0)} %`}>
+    <Card title="robot-01" aside={<Badge tone={busy ? "live" : "idle"}>{ROBOT_STATE[show(pose.value)] ?? show(pose.value)}</Badge>}>
+      <div className="battery" aria-label={battery === null ? "Batería sin dato" : `Batería ${dec(battery, 0)} %`}>
         <div className={`fill ${battery !== null && battery < 30 ? "low" : ""}`} style={{ width: `${battery ?? 0}%` }} />
-        <span>Batería {dec(battery, 0)} %</span>
+        <span>{battery === null ? "Batería sin dato" : `Batería ${dec(battery, 0)} %`}</span>
       </div>
       <Row label="Siguiente parada">{show(pose.destino)}</Row>
       <Row label="Velocidad">{dec(pose.velocidad, 1)} m/s</Row>
@@ -104,21 +108,41 @@ function RobotCard() {
 
 function Overview() {
   const live = useLive();
-  const rules = [...live.topics.values()].filter((e) => e.topic.startsWith(T.rules));
-  const active = rules.filter((r) => payloadOf(r).value === "activa");
+  const reglas = useEstadoDeReglas();
+  const { alarmas, avisos } = repartir(reglas);
+  const pi = useLectura(T.pi104, "foto", HIGH_BAR);
+  const pt = useLectura(T.pt104, "plc", HIGH_BAR);
+  const ft = useLectura(T.ft104, "plc");
+  const lt = useLectura(T.lt101, "plc");
+  const xv = payloadOf(live.get(T.xv104)).value;
+  const badge = !live.socket ? (
+    <Badge tone="idle">No se sabe</Badge>
+  ) : alarmas.length ? (
+    <Badge tone="bad">{alarmas.length} alarma{alarmas.length > 1 ? "s" : ""}</Badge>
+  ) : avisos.length ? (
+    <Badge tone="warn">{avisos.length} aviso{avisos.length > 1 ? "s" : ""}</Badge>
+  ) : (
+    <Badge tone="idle">Sin alarmas</Badge>
+  );
   return (
-    <Card tour="linea" title="Línea 104" aside={<Badge tone={active.length ? "bad" : "ok"}>{active.length ? `${active.length} alarma${active.length > 1 ? "s" : ""}` : "Sin alarmas"}</Badge>}>
-      <Row label="Presión, visión PI-104">
-        {dec(payloadOf(live.get(T.pi104)).value, 2)} bar
+    <Card tour="linea" title="Línea 104" aside={badge}>
+      <Row label="Presión, foto PI-104">
+        <Valor valor={pi.valor} unidad="bar" origen="foto" estado={pi.estado} edadS={pi.edadS} />
       </Row>
-      <Row label="Presión, PLC PT-104">{dec(payloadOf(live.get(T.pt104)).value, 2)} bar</Row>
-      <Row label="Caudal FT-104">{dec(payloadOf(live.get(T.ft104)).value, 1)} m³/h</Row>
-      <Row label="Nivel T-101">{dec(payloadOf(live.get(T.lt101)).value, 0)} %</Row>
-      <Row label="XV-104">{show(payloadOf(live.get(T.xv104)).value)}</Row>
+      <Row label="Presión, PLC PT-104">
+        <Valor valor={pt.valor} unidad="bar" origen="plc" estado={pt.estado} edadS={pt.edadS} />
+      </Row>
+      <Row label="Caudal FT-104">
+        <Valor valor={ft.valor} unidad="m³/h" origen="plc" estado={ft.estado} edadS={ft.edadS} />
+      </Row>
+      <Row label="Nivel T-101">
+        <Valor valor={lt.valor} unidad="%" origen="plc" estado={lt.estado} edadS={lt.edadS} />
+      </Row>
+      <Row label="XV-104">{xv === "cerrada" ? "Cerrada" : xv === "abierta" ? "Abierta" : "Sin comprobar"}</Row>
       <div className="rules-mini">
-        {rules.map((r) => (
-          <Row key={r.topic} label={r.topic.slice(T.rules.length)}>
-            <Badge tone={payloadOf(r).value === "activa" ? "bad" : "ok"}>{show(payloadOf(r).value)}</Badge>
+        {reglas.map((r) => (
+          <Row key={r.id} label={r.descripcion}>
+            {r.activa ? <Marca tipo={r.modo === "act" ? "alarma" : "aviso"} /> : <span className="muted">normal</span>}
           </Row>
         ))}
       </div>
