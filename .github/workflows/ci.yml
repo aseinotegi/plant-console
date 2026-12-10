@@ -35,7 +35,17 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       # Node >= 22.18 ejecuta TypeScript sin banderas (type stripping).
-      - run: npm test
+      # `node --test` sale con 0 aunque no encuentre ninguna prueba: se exige un
+      # mínimo y ninguna omitida (#9). Hoy hay 97; el umbral de 90 admite
+      # reorganizar unas pocas sin tocar la CI, pero falla si el glob deja de
+      # casar o se pierde un grupo de pruebas. Quitar pruebas a propósito
+      # obliga a bajarlo aquí, de forma visible en el PR.
+      - name: npm test (mínimo 90 pruebas, ninguna omitida)
+        env:
+          NODE_OPTIONS: --test-reporter=tap
+        run: |
+          npm test | tee "$RUNNER_TEMP/web-test.tap"
+          ../.github/scripts/minimo-pruebas.sh 90 "$RUNNER_TEMP/web-test.tap"
 
   image:
     needs: [api, web]
