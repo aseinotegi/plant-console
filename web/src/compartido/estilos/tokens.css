@@ -5,7 +5,7 @@
  *   ámbar     un aviso: algo que mirar, sin orden automática
  *   rojo      una alarma
  * Todos los colores salen de este bloque; el resto del archivo solo usa las fichas.
- * Las parejas de texto y fondo se comprueban en web/test/contraste.test.ts.
+ * Las parejas de texto y fondo se comprueban en web/src/compartido/contraste.test.ts.
  */
 :root {
   --bg0: #0b1119;      /* fondo de página */

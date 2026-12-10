@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { qualityLabel, show } from "../compartido/format";
 import { type Entry, payloadOf } from "../compartido/vivo";
+import { lecturaCorta } from "./rotulos";
 
 export function coordinates(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length !== 4) return null;
@@ -33,7 +34,7 @@ export function InspectionImage({ entry, file, url }: { entry: Entry | undefined
   const [zoom, setZoom] = useState(1);
   const p = payloadOf(entry);
   const box = coordinates(p.bbox_2d);
-  const reading = p.value === null || p.value === undefined ? "sin lectura" : `${show(p.value)}${p.unit ? ` ${show(p.unit)}` : ""}`;
+  const reading = lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined);
 
   return (
     <figure className="inspection-image">

@@ -4,6 +4,7 @@
 import { type Estado, estadoConexion, estadoDe, edad, PLAZO_FOTO_S, PLAZO_PLC_S, periodoDe, plazoDe, plazoDeRegla } from "./edad";
 import type { Origen } from "./numeros";
 import { T } from "./topics";
+import { numeroDe } from "./valores";
 import { type Entry, payloadOf, stamp, useLive, useNow } from "./vivo";
 
 export interface LecturaVivaDe {
@@ -28,7 +29,7 @@ export function useLectura(topic: string, origen: Origen, limiteAlarma?: number)
   const now = useNow();
   const entry = live.get(topic);
   const p = payloadOf(entry);
-  const valor = entry ? (typeof p.value === "number" ? p.value : null) : undefined;
+  const valor = entry ? numeroDe(p.value) : undefined;
   const edadS = edad(stamp(entry), now);
   const plazoS = usePlazo(topic, origen);
   const estado = estadoDe({ valor, edadS, plazoS, conexion: live.socket, limiteAlarma });

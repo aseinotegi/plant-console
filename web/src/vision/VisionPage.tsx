@@ -10,7 +10,7 @@ import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/viv
 import { archivoDe, type Ensayo, esReal, juzgar, lanzarEnsayo, nuevaPeticion, type PoiConfig } from "./ensayo";
 import { InspectionImage } from "./InspectionImage";
 import { PanelLectura } from "./PanelLectura";
-import { rotuloDeEstado, rotuloDePerfil } from "./rotulos";
+import { leeGemini, rotuloDeEstado, rotuloDePerfil } from "./rotulos";
 import { type Lectura, resumir } from "./sesion";
 import { SesionDeVision } from "./SesionDeVision";
 import { TuFoto } from "./TuFoto";
@@ -88,7 +88,7 @@ export function VisionPage() {
           {grabadas && (
             <p className="modo">
               <span className="sim">Respuestas grabadas</span>En la ronda no se llama al modelo, se usan lecturas guardadas.
-              {live.uploads ? " Si subes una foto, esa sí la lee Gemini." : ""}
+              {live.uploads && leeGemini(config) ? " Si subes una foto, esa sí la lee Gemini." : ""}
             </p>
           )}
         </div>

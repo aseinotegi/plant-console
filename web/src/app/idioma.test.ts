@@ -27,6 +27,8 @@ const PROHIBIDAS = [
   "Lectura y Escritura enseñan",
   "Probar con mi foto",
   "Prueba con tu foto",
+  "funcionan de verdad",
+  "ORDEN DE CERRAR",
 ];
 
 test("los textos de la interfaz no llevan las frases en inglés ni las antiguas", () => {

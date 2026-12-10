@@ -1,5 +1,6 @@
 import { show } from "../compartido/format";
 import { type Entry, payloadOf, useLive } from "../compartido/vivo";
+import { lecturaCorta } from "./rotulos";
 import { coordinates, OtherBoxes, others } from "./InspectionImage";
 
 /** The photo behind an inspection, with its author and licence. */
@@ -24,7 +25,7 @@ export function Photo({ entry, small = false }: { entry: Entry | undefined; smal
             className={`bounding-box ${p.quality === "good" ? "ok" : "warn"}`}
             style={{ left: `${box[0] / 10}%`, top: `${box[1] / 10}%`, width: `${(box[2] - box[0]) / 10}%`, height: `${(box[3] - box[1]) / 10}%` }}
           >
-            <span>{`${show(p.poi)} · ${p.value === null || p.value === undefined ? "sin lectura" : `${show(p.value)}${p.unit ? ` ${show(p.unit)}` : ""}`}`}</span>
+            <span>{`${show(p.poi)} · ${lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined)}`}</span>
           </div>
         </div>
       ) : (

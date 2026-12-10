@@ -3,6 +3,7 @@
 
 import type { ReactNode } from "react";
 import type { Estado } from "./edad";
+import { fueraDeEscala, marcasDeEscala, posicionEnEscala } from "./escala";
 import { decimal } from "./numeros";
 import { Marca } from "./Marca";
 
@@ -24,12 +25,13 @@ interface Props {
   grande?: boolean;
 }
 
-const pct = (v: number, [lo, hi]: [number, number]) => `${Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100)).toFixed(1)}%`;
+const pct = (v: number, e: [number, number]) => `${(posicionEnEscala(v, e) * 100).toFixed(1)}%`;
 
 export function Indicador({ etiqueta, nombre, fuente, valor, unidad, decimales, estado, escala, banda, limite, motivo, edad, grande = false }: Props) {
   const hayValor = typeof valor === "number" && Number.isFinite(valor);
   const marca = estado === "alarma" ? "alarma" : estado === "aviso" ? "aviso" : estado === "caducada" || estado === "sinconexion" ? "caducada" : estado === "sindato" ? "sindato" : null;
-  const pasos = [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => escala[0] + f * (escala[1] - escala[0]));
+  const pasos = marcasDeEscala(escala);
+  const fuera = hayValor ? fueraDeEscala(valor, escala) : undefined;
   return (
     <div className={`senal ${grande ? "xl" : ""}`} data-estado={estado}>
       <div className="senal-cab">
@@ -46,7 +48,7 @@ export function Indicador({ etiqueta, nombre, fuente, valor, unidad, decimales, 
         <i className="pista" />
         {banda && <i className="normal" style={{ left: pct(banda[0], escala), width: `calc(${pct(banda[1], escala)} - ${pct(banda[0], escala)})` }} />}
         {limite !== undefined && <i className="lim" style={{ left: pct(limite, escala) }} />}
-        {hayValor && <i className="punt" style={{ left: pct(valor, escala) }} />}
+        {hayValor && <i className={`punt ${fuera ? "fuera" : ""}`} style={{ left: pct(valor, escala) }} />}
       </div>
       <div className="analog-esc" aria-hidden="true">
         {pasos.map((p, i) => (
@@ -57,6 +59,7 @@ export function Indicador({ etiqueta, nombre, fuente, valor, unidad, decimales, 
       </div>
       <div className="senal-pie">
         <span className="porque">{motivo}</span>
+        {fuera && <span className="fuera-txt">{fuera === "encima" ? `Más de ${decimal(escala[1], 0)} ${unidad}` : `Menos de ${decimal(escala[0], 0)} ${unidad}`}</span>}
         <span className="edad">{edad}</span>
       </div>
     </div>

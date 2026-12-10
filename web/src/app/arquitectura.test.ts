@@ -2,7 +2,7 @@
 // separada del servidor. Estas pruebas vigilan las reglas de esa organización.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, normalize, relative } from "node:path";
 import { test } from "node:test";
 
@@ -16,6 +16,14 @@ const produccion = codigo.filter((f) => !f.endsWith(".test.ts"));
 const rel = (f: string) => relative(SRC, f);
 const dominio = (f: string) => rel(f).split("/")[0];
 const leer = (f: string) => readFileSync(f, "utf8");
+/** El fichero al que apunta una importación, con o sin extensión: x.ts, x, x.tsx o x/index. */
+function resolver(desde: string, especificador: string): string | null {
+  const base = normalize(join(dirname(desde), especificador));
+  for (const c of [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")]) {
+    if (/\.tsx?$/.test(c) && existsSync(c)) return c;
+  }
+  return null;
+}
 const importsDe = (f: string) => [...leer(f).matchAll(/^(?:import|export)\b[^;]*?from "(\.[^"]*)"/gms)].map((m) => m[1]);
 
 test("solo http.ts y los api.ts llaman a fetch o abren un websocket", () => {
@@ -23,21 +31,31 @@ test("solo http.ts y los api.ts llaman a fetch o abren un websocket", () => {
   assert.deepEqual(fuera.map(rel), []);
 });
 
-test("la lógica pura (lo que prueban los tests) no importa React ni componentes", () => {
+test("la lógica pura (lo que prueban los tests) no importa React ni componentes, con o sin extensión", () => {
   const vistos = new Set<string>();
-  const pendientes = codigo.filter((f) => f.endsWith(".test.ts")).flatMap((t) => importsDe(t).map((i) => normalize(join(dirname(t), i))));
+  const pendientes = codigo
+    .filter((f) => f.endsWith(".test.ts"))
+    .flatMap((t) => importsDe(t).map((i) => resolver(t, i)))
+    .filter((f): f is string => f !== null);
   while (pendientes.length) {
     const f = pendientes.pop()!;
-    if (vistos.has(f) || !/\.ts$/.test(f)) continue;
+    if (vistos.has(f)) continue;
     vistos.add(f);
-    const fuente = leer(f);
-    assert.ok(!/from "react/.test(fuente), `${rel(f)} importa React`);
+    assert.ok(f.endsWith(".ts"), `una prueba de lógica pura llega a un componente: ${rel(f)}`);
+    assert.ok(!/from "react/.test(leer(f)), `${rel(f)} importa React`);
     for (const i of importsDe(f)) {
-      assert.ok(!/\.tsx?$/.test(i) || i.endsWith(".ts"), `${rel(f)} importa un componente: ${i}`);
-      pendientes.push(normalize(join(dirname(f), i)));
+      const destino = resolver(f, i);
+      if (destino) pendientes.push(destino);
     }
   }
   assert.ok(vistos.size >= 4, "las pruebas deben cubrir al menos el formato, la edad, los pasos y el ciclo");
+});
+
+test("el resolutor de importaciones entiende x, x.ts y x.tsx", () => {
+  assert.equal(resolver(join(SRC, "historia/HomePage.tsx"), "../compartido/numeros"), join(SRC, "compartido/numeros.ts"));
+  assert.equal(resolver(join(SRC, "historia/HomePage.tsx"), "../compartido/numeros.ts"), join(SRC, "compartido/numeros.ts"));
+  assert.equal(resolver(join(SRC, "historia/HomePage.tsx"), "../compartido/Marca"), join(SRC, "compartido/Marca.tsx"));
+  assert.equal(resolver(join(SRC, "app/App.tsx"), "../historia"), join(SRC, "historia/index.ts"));
 });
 
 test("un dominio no importa las tripas de otro: solo su index o compartido", () => {

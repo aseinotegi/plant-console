@@ -8,8 +8,6 @@ import { duracion, hora } from "../compartido/numeros";
 import { repartir, useEstadoDeReglas } from "../compartido/useReglas";
 import { useConexion } from "../compartido/useLectura";
 
-
-
 export function BandaEstado() {
   const conexion = useConexion();
   const { alarmas } = repartir(useEstadoDeReglas());
