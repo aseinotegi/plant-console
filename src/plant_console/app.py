@@ -92,7 +92,7 @@ class Settings:
         self.trial_cache_s = float(env.get("TRIAL_CACHE_S", "21600" if on else "0"))
         self.uploads = truthy(env.get("UPLOADS", "false" if on else "true"))
         self.max_sockets = int(env.get("MAX_SOCKETS", "200"))
-        self.sockets_per_visitor = int(env.get("MAX_SOCKETS_PER_VISITOR", "5" if on else "0"))
+        self.sockets_per_visitor = int(env.get("MAX_SOCKETS_PER_VISITOR", "20" if on else "0"))
         self.uploads_at_once = int(env.get("UPLOADS_AT_ONCE", "2" if on else "0"))
         self.trusted_proxies = parse_networks(env.get("TRUSTED_PROXIES", DEFAULT_TRUSTED_PROXIES))
         s = self.site

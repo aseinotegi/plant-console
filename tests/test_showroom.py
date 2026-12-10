@@ -304,3 +304,8 @@ def test_one_visitor_cannot_take_all_the_sockets():
                 assert fourth.receive_json()["type"] == "snapshot"
         with client.websocket_connect("/api/ws", headers=mine) as again:  # and slots are given back
             assert again.receive_json()["type"] == "snapshot"
+
+
+def test_the_default_socket_share_leaves_room_for_a_shared_address():
+    assert Settings({"SHOWROOM": "true"}).sockets_per_visitor == 20
+    assert Settings({}).sockets_per_visitor == 0

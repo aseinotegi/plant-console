@@ -68,7 +68,7 @@ Environment only:
 | `STREAM_TOPICS` | robot position, fast PLC signals, `$SYS` | MQTT patterns kept out of the event log |
 | `WEB_DIR`, `PORT` | set in the image | |
 | `MAX_SOCKETS` | `200` | live connections at once |
-| `MAX_SOCKETS_PER_VISITOR` | `5` in showroom, else off | live connections per visitor |
+| `MAX_SOCKETS_PER_VISITOR` | `20` in showroom, else off | live connections per visitor |
 | `UPLOADS_AT_ONCE` | `2` in showroom, else off | big uploads in flight; the rest get 429 before their body is read |
 | `TRUSTED_PROXIES` | private networks | comma-separated CIDRs allowed to set `CF-Connecting-IP` |
 
@@ -91,6 +91,7 @@ A visitor is the address in `CF-Connecting-IP` (an IPv6 address counts by its /6
 only when the connection comes from `TRUSTED_PROXIES` (the tunnel's private network by default);
 from anywhere else the connection's own address counts. Big uploads are refused with 429 (rationed,
 or another upload running) before their body is read, and a body is cut at its cap while it is read.
+If `TRUSTED_PROXIES` is wrong, every visitor counts as one and the rationing blocks them all; in the public composition the ideal value is the subnet of the `publica` network.
 
 ## Development
 
