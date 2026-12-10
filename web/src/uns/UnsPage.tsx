@@ -74,11 +74,11 @@ export function UnsPage() {
   return (
     <div className={`uns-page ${chosen ? "with-detail" : ""}`}>
       <Card
-        title="Unified Namespace"
+        title="Árbol UNS"
         aside={
           <div className="actions">
             <span className="muted small">
-              {entries.length} temas · {live.rate} msg/s
+              {entries.length} temas · {live.rate} mensajes/s
             </span>
             <button className="btn small" onClick={() => setFolded(new Set())}>
               Desplegar todo

@@ -151,7 +151,7 @@ export function HomePage() {
           </div>
         </div>
         <div className="col">
-          <div className="tarjeta">
+          <div className="tarjeta" data-tour="foto">
             <div className="tarjeta-cab">
               <h3>Foto del PI-104</h3>
               <a className="meta" href="#/vision">
@@ -181,7 +181,7 @@ export function HomePage() {
         <div className="seccion-cab">
           <h2>Por dentro</h2>
         </div>
-        <nav className="puertas" aria-label="Aplicaciones">
+        <nav className="puertas" aria-label="Aplicaciones" data-tour="apps">
           {puertas.map((p) => (
             <a key={p.ruta} className="puerta" href={`#/${p.ruta}`}>
               <b>{p.titulo}</b>

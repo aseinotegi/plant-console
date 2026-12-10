@@ -1,6 +1,7 @@
 // The containers of the demo as the console sees them from its own networks, and how
 // they are wired: networks as zones, the broker in the middle.
 
+import { hace } from "../compartido/numeros";
 import { useState } from "react";
 import type { Service } from "./tipos";
 import { useServices } from "./useServicios";
@@ -9,7 +10,7 @@ import { dec } from "../compartido/format";
 import { useLive } from "../compartido/vivo";
 
 const STATE: Record<Service["estado"], { label: string; tone: "ok" | "warn" | "bad" | "idle" }> = {
-  ok: { label: "Healthy", tone: "ok" },
+  ok: { label: "En marcha", tone: "ok" },
   degradado: { label: "Degradado", tone: "warn" },
   caido: { label: "Caído", tone: "bad" },
   "sin-datos": { label: "Sin datos", tone: "idle" },
@@ -159,7 +160,7 @@ export function ArchitecturePage() {
         <h1>Arquitectura</h1>
         <ModeToggle mode={mode} onChange={setMode} />
         <Badge tone={healthy === services.length && services.length ? "ok" : "warn"}>
-          {healthy}/{services.length} healthy
+          {healthy} de {services.length} en marcha
         </Badge>
       </header>
 
@@ -202,7 +203,7 @@ export function ArchitecturePage() {
                 <td className="mono-cell">
                   {s.senal ? (
                     <>
-                      {String(s.senal.valor)} <span className="muted">· {Math.round(s.senal.edad_s)} s</span>
+                      {rotuloDeSenal(s.senal.valor)} <span className="muted">· {hace(s.senal.edad_s)}</span>
                     </>
                   ) : (
                     "—"
@@ -227,4 +228,11 @@ export function Zone({ x = 10, y, w = 980, h, label }: { x?: number; y: number; 
       </text>
     </g>
   );
+}
+
+const SENALES: Record<string, string> = { online: "en línea", offline: "fuera de línea", ok: "bien" };
+
+/** El valor de la señal de un servicio, en castellano: «online» → «en línea». */
+function rotuloDeSenal(valor: unknown): string {
+  return typeof valor === "string" ? (SENALES[valor] ?? valor) : String(valor);
 }

@@ -171,7 +171,7 @@ function RuleCard({ rule, vars, disabled, readOnly, onEdit, onDelete }: { rule: 
     <Card
       className="rule-card"
       title={rule.description || rule.id}
-      aside={<Badge tone={status === "activa" ? "bad" : status === "normal" ? "ok" : "idle"}>{status === "activa" ? "Activa" : status === "normal" ? "Normal" : "Sin datos aún"}</Badge>}
+      aside={<Badge tone={status === "activa" ? (rule.mode === "act" ? "bad" : "warn") : status === "normal" ? "ok" : "idle"}>{status === "activa" ? (rule.mode === "act" ? "Alarma" : "Aviso") : status === "normal" ? "Normal" : "Sin datos aún"}</Badge>}
     >
       <div className="sentence">
         <p>

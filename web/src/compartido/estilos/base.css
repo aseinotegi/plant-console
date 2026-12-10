@@ -941,3 +941,17 @@ table.t .n{text-align:right}
 
 .conf-esc span.abs{white-space:nowrap}
 .conf-esc span.abs.izq{transform:translateX(calc(-100% - 6px))}
+
+/* -- móvil: tablas con su propio desplazamiento, sin ensanchar la página -- */
+@media (max-width: 720px) {
+  table.tags, table.services, table.t.suelta { display: block; max-width: 100%; overflow-x: auto; }
+  .card-head { flex-wrap: wrap; }
+  .segmented { max-width: 100%; overflow-x: auto; }
+  .tree, .taxonomy { overflow-x: auto; max-width: 100%; }
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+@media (max-width: 720px) {
+  .row { flex-wrap: wrap; gap: 2px var(--s3); }
+  .row-value { min-width: 0; max-width: 100%; }
+  .ellipsis { max-width: 100%; white-space: normal; }
+}

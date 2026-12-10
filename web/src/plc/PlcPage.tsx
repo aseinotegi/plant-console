@@ -3,7 +3,7 @@ import { Badge, Card, Row } from "../compartido/bits";
 import { Chart, type Series } from "../compartido/Chart";
 import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { ago, dec, show } from "../compartido/format";
-import { live as store, payloadOf, stamp, summary, useLive, useNow } from "../compartido/vivo";
+import { type Entry, live as store, payloadOf, stamp, summary, useLive, useNow } from "../compartido/vivo";
 import { CLEAR_BAR, DB1, HIGH_BAR, T } from "../compartido/topics";
 import { Zone, useServices } from "../arquitectura";
 import { useEscenario } from "../compartido/useEscenario";
@@ -72,7 +72,7 @@ export function PlcPage() {
         {gateway.map((g) => (
           <Row key={g.topic} label={g.topic.slice(T.services.length)}>
             <span className="small ellipsis" title={JSON.stringify(g.payload)}>
-              {summary(g)}
+              {resumenDePasarela(g)}
             </span>
           </Row>
         ))}
@@ -159,4 +159,13 @@ function PlcPath() {
       ))}
     </svg>
   );
+}
+
+/** Lo que publica la pasarela, en castellano: contadores, estado de la pasarela y del PLC. */
+function resumenDePasarela(e: Entry): string {
+  const p = payloadOf(e);
+  if (e.topic.endsWith("/stats")) return `lecturas ${show(p.reads)} · errores ${show(p.read_errors)} · publicadas ${show(p.published)}`;
+  if (e.topic.endsWith("/status/plc")) return p.state === "connected" ? "conectada al PLC" : p.state === undefined ? "sin dato" : "sin conexión con el PLC";
+  if (e.topic.endsWith("/status")) return p.value === "online" ? "pasarela en línea" : p.value === "offline" ? "pasarela fuera de línea" : "sin dato";
+  return summary(e);
 }

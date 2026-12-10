@@ -27,7 +27,7 @@ function PasoItem({ p }: { p: Paso }) {
 export function PasosDeLaHistoria({ historia, ahora, siguiente }: { historia: Historia | undefined; ahora: number; siguiente?: string }) {
   if (!historia) {
     return (
-      <section className="seccion" style={{ marginTop: 0 }}>
+      <section className="seccion" style={{ marginTop: 0 }} data-tour="historia">
         <div className="seccion-cab">
           <h2>Último ciclo</h2>
         </div>
@@ -39,7 +39,7 @@ export function PasosDeLaHistoria({ historia, ahora, siguiente }: { historia: Hi
   }
   const fin = historia.fin;
   return (
-    <section className="seccion" style={{ marginTop: 0 }}>
+    <section className="seccion" style={{ marginTop: 0 }} data-tour="historia">
       <div className="seccion-cab">
         <h2>{historia.enCurso ? "Ahora" : "Último ciclo"}</h2>
         <span className="meta">

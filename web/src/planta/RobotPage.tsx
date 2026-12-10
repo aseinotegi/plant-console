@@ -43,7 +43,7 @@ export function RobotPage() {
         {device && plant ? <DeviceCard device={device} plant={plant} onClose={() => setSelected(null)} /> : <Overview />}
       </aside>
 
-      <Card className="log-card" title="Eventos" aside={<span className="muted">{live.rate} msg/s</span>}>
+      <Card className="log-card" title="Eventos" aside={<span className="muted">{live.rate} mensajes/s</span>}>
         <ol className="log">
           {events.map(({ e, d }) => (
             <li key={`${e.topic}${e.t}`} className={d!.tone}>

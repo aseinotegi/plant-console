@@ -14,29 +14,29 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    target: "arquitectura",
-    title: "Cómo está montada",
-    text: "El PLC y el robot en campo, detrás del firewall; el UNS en el centro; arriba, esta consola. Lectura y Escritura enseñan por dónde va cada dato.",
-  },
-  {
-    target: "mapa",
-    title: "Una planta en marcha",
-    text: "No es una animación: el robot hace su ronda y fotografía manómetros y extintores. Una IA los lee y el PLC confirma la presión.",
+    target: "historia",
+    title: "La historia en cinco pasos",
+    text: "Sube la presión de la línea 104, la foto y el PLC coinciden, salta la regla, el robot cierra la válvula y la presión baja. Cada paso se marca cuando ocurre.",
   },
   {
     target: "sobrepresion",
-    title: "Pruébalo tú",
-    text: "Provoca una sobrepresión: la presión sube, salta la regla y el robot va a cerrar la válvula.",
+    title: "Provócala tú",
+    text: "Pulsa el botón y la presión empieza a subir. Si no, sube sola cada pocos minutos.",
+  },
+  {
+    target: "foto",
+    title: "La foto del manómetro",
+    text: "El robot fotografía el PI-104 y un modelo lee la aguja. Aquí se compara con lo que mide el PLC.",
   },
   {
     target: "apps",
-    title: "Cada pieza, por dentro",
-    text: "Cada ventana abre su aplicación.",
+    title: "Por dentro",
+    text: "Cada puerta abre una pieza: el PLC, el árbol de datos, los mensajes, el histórico y la arquitectura.",
   },
   {
     target: "ayuda",
     title: "Eso es todo",
-    text: "Si quieres volver a verlo, está aquí.",
+    text: "Si quieres volver a verlo, el botón está aquí.",
   },
 ];
 
@@ -138,7 +138,7 @@ export function Tour({ step, setStep, start, close }: ReturnType<typeof useTour>
       <div className="tour-veil">
         <div className="tour-box tour-welcome" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} ref={box}>
           <h2 id="tour-title">Bienvenido a la planta 1</h2>
-          <p>Todo lo que ves está funcionando ahora mismo: un robot, un PLC, una IA que lee fotos y un motor de reglas, hablando por el mismo bus de datos.</p>
+          <p>La planta, el PLC y el robot son simulados. El broker MQTT, las reglas y esta consola funcionan de verdad.</p>
           <p className="muted">¿Te lo enseño en un minuto?</p>
           <div className="tour-actions">
             <button className="btn" onClick={close}>
