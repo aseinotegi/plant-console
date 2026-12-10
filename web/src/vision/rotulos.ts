@@ -32,11 +32,19 @@ export function compararConPlc(foto: number, plc: number, tolerancia: number): C
   return { coinciden: diferencia <= tolerancia + 1e-9, diferencia };
 }
 
-/** La lectura de una foto en una línea: «5,3 bar» (un decimal), «En su sitio» o «sin lectura». */
+export const SIN_VISITAR = "Sin visitar";
+export const NO_LEGIBLE = "No legible";
+
+/** La lectura de una foto en una línea: «5,3 bar» (un decimal), «En su sitio» o «No legible» (hay foto, no se lee). */
 export function lecturaCorta(valor: unknown, unidad?: string): string {
-  if (valor === null || valor === undefined) return "sin lectura";
+  if (valor === null || valor === undefined) return NO_LEGIBLE;
   if (typeof valor === "number") return cantidad(valor, unidad, "foto");
   return rotuloDeEstado(valor);
+}
+
+/** Lo de un punto: «Sin visitar» si el robot aún no ha hecho foto, «No legible» si la hizo y no se lee. */
+export function lecturaDePunto(visitado: boolean, valor: unknown, unidad?: string): string {
+  return visitado ? lecturaCorta(valor, unidad) : SIN_VISITAR;
 }
 
 export interface ConfigDelInspector {

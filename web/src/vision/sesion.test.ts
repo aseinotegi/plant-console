@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { type Lectura, resumir } from "./sesion.ts";
-import { compararConPlc, leeGemini, lecturaCorta, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
+import { compararConPlc, leeGemini, lecturaCorta, lecturaDePunto, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
 
 const l = (poi: string, valida: boolean, acierto: boolean | null, error: number | null, confianza: number | null): Lectura => ({ poi, valida, acierto, error, confianza });
 
@@ -51,7 +51,14 @@ test("la lectura de una foto lleva un decimal, también en la etiqueta sobre la 
   assert.equal(lecturaCorta(5.3, "bar"), "5,3 bar");
   assert.equal(lecturaCorta(5.3, "bar").includes("5,30"), false);
   assert.equal(lecturaCorta("OK"), "En su sitio");
-  assert.equal(lecturaCorta(null), "sin lectura");
+  assert.equal(lecturaCorta(null), "No legible");
+});
+
+test("«Sin visitar» (el robot no ha ido) y «No legible» (hay foto, no se lee) son distintos", () => {
+  assert.equal(lecturaDePunto(false, undefined), "Sin visitar");
+  assert.equal(lecturaDePunto(true, null), "No legible");
+  assert.equal(lecturaDePunto(true, 5.3, "bar"), "5,3 bar");
+  assert.notEqual(lecturaDePunto(false, undefined), lecturaDePunto(true, null));
 });
 
 test("la frase de Gemini sigue al proveedor de los ensayos, no al de la ronda", () => {

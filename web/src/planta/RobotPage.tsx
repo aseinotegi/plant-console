@@ -173,7 +173,7 @@ function DeviceCard({ device: d, onClose }: { device: Device; plant: Plant; onCl
         <>
           <Photo entry={inspection} />
           <Row label="Lectura">
-            {i.value === null || i.value === undefined ? "sin lectura" : `${show(i.value)}${i.unit ? ` ${i.unit}` : ""}`}
+            {i.value === null || i.value === undefined ? "no legible" : `${show(i.value)}${i.unit ? ` ${i.unit}` : ""}`}
           </Row>
           <Row label="Calidad">
             <Badge tone={qualityTone(i.quality)}>{qualityLabel(i.quality)}</Badge> {reasonLabel(i.status_reason)}
