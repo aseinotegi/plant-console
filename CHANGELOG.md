@@ -2,6 +2,13 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.2.2 — 10/12/2026
+
+### Cambiado
+- Se quita el pie de página. «Planta simulada» sigue en la cabecera y la visita guiada explica qué parte es simulada.
+- Cada foto de archivo lleva su autor y su licencia junto a ella, también las miniaturas de Visión, como exige CC BY-SA. Si los créditos aún no han llegado, la foto no se enseña.
+(#10, PR #12)
+
 ## 1.2.1 — 10/12/2026
 
 ### Arreglado
