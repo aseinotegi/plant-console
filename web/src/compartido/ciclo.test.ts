@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Escenario } from "../compartido/tipos.ts";
+import type { Escenario } from "./tipos.ts";
 import { cicloDe, finDeLaPerturbacion } from "./ciclo.ts";
 
 // El escenario real de la demo: 360 s de ciclo, la perturbación empieza a los 80 s.
@@ -39,4 +39,11 @@ test("justo al empezar cuenta como en curso, y la fase se da por vuelta si se pa
 test("un escenario incompleto no inventa nada", () => {
   assert.equal(cicloDe({ ...demo, ciclo_s: 0 }), undefined);
   assert.equal(cicloDe({ ...demo, fase_s: Number.NaN }), undefined);
+});
+
+test("con la válvula ya cerrada la sobrepresión se da por terminada y la siguiente sigue a un ciclo de su inicio", () => {
+  const c = cicloDe({ ...demo, fase_s: 230, valvula_cerrada: true })!;
+  assert.equal(c.enCurso, false);
+  assert.equal(c.siguienteEn, 210);
+  assert.equal(cicloDe({ ...demo, fase_s: 230, valvula_cerrada: false })!.enCurso, true);
 });

@@ -34,7 +34,7 @@ export function Photo({ entry, small = false }: { entry: Entry | undefined; smal
         <figcaption>
           {real ? (
             <>
-              Foto de{" "}
+              Foto de archivo, la demo no tiene cámara.{" "}
               <a href={credit.fuente} target="_blank" rel="noreferrer">
                 {credit.autor}
               </a>

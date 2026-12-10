@@ -2,10 +2,10 @@
 // (/api/escenario): la fase del ciclo, su duración, el segundo en que empieza la perturbación
 // y el perfil de presión de entrada. Sin dependencias, para probarlo con node --test.
 
-import type { Escenario } from "../compartido/tipos.ts";
+import type { Escenario } from "./tipos.ts";
 
 export interface Ciclo {
-  /** ¿Está la presión de entrada fuera de su valor base por la perturbación? */
+  /** ¿Hay una sobrepresión sin cerrar? Falso en cuanto el robot cierra la válvula. */
   enCurso: boolean;
   /** Segundos desde que empezó la perturbación (solo en curso). */
   desde?: number;
@@ -27,7 +27,8 @@ export function cicloDe(e: Escenario): Ciclo | undefined {
   if (![e.fase_s, e.ciclo_s, e.perturbacion_s].every(Number.isFinite) || e.ciclo_s <= 0) return undefined;
   const fase = ((e.fase_s % e.ciclo_s) + e.ciclo_s) % e.ciclo_s;
   const fin = finDeLaPerturbacion(e);
-  if (fase >= e.perturbacion_s && fase < fin) {
+  // Con la válvula ya cerrada la presión del PLC baja aunque la entrada siga alta: se da por terminada.
+  if (fase >= e.perturbacion_s && fase < fin && e.valvula_cerrada !== true) {
     return { enCurso: true, desde: fase - e.perturbacion_s, siguienteEn: e.ciclo_s - (fase - e.perturbacion_s) };
   }
   const falta = e.perturbacion_s - fase;

@@ -2,16 +2,13 @@
 // (una regla con orden activa) o la conexión cortada. Con la conexión cortada no se sabe
 // si hay alarma, así que nunca dice que todo va bien.
 
-import { AVISO_DE_PASO, useHistoria } from "../historia";
+import { AVISO_DE_PASO, nombreCorto, useHistoria } from "../historia";
 import { Marca } from "../compartido/Marca";
 import { duracion, hora } from "../compartido/numeros";
 import { repartir, useEstadoDeReglas } from "../compartido/useReglas";
 import { useConexion } from "../compartido/useLectura";
 
-/** «Sobrepresión en la línea 104 confirmada por visión y PLC» → «Sobrepresión en la línea 104». */
-export function nombreCorto(descripcion: string): string {
-  return descripcion.replace(/\s+confirmad[ao]s?\b.*$/i, "");
-}
+
 
 export function BandaEstado() {
   const conexion = useConexion();

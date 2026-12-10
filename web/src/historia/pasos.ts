@@ -90,7 +90,7 @@ export function ultimoEpisodio(plc: Serie, alarma: number, rearme: number): Epis
 const primero = <T extends { t: number }>(lista: readonly T[], desde: number, hasta: number, ok: (x: T) => boolean = () => true) =>
   lista.find((x) => x.t >= desde && x.t <= hasta && ok(x));
 
-function valorEn(serie: Serie, t: number): number | undefined {
+export function valorEn(serie: Serie, t: number): number | undefined {
   let mejor: readonly [number, number] | undefined;
   for (const p of serie) if (!mejor || Math.abs(p[0] - t) < Math.abs(mejor[0] - t)) mejor = p;
   return mejor?.[1];
