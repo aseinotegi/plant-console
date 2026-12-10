@@ -11,9 +11,10 @@ it can trigger are rationed so nobody can break the demo or spend its model quot
 * request bodies are capped, the API docs are off and the browser gets a strict CSP.
 
 Visitors are told apart by the address Cloudflare reports (``CF-Connecting-IP``), an
-IPv6 address by its /64 (one home gets a whole /64). That header is only trustworthy
-because, in showroom mode, the console has no published port: the tunnel is the only
-way in.
+IPv6 address by its /64 (one home gets a whole /64). That header is only believed when
+the connection itself comes from a trusted proxy (``TRUSTED_PROXIES``, by default the
+private networks the tunnel lives in); from anyone else the connection's own address
+counts, so a client that reaches the console directly cannot choose who it is.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from fastapi import Request
+from starlette.requests import HTTPConnection
 
 SWEEP_AT = 10_000  # visitors remembered before forgetting the idle ones
 
@@ -106,13 +107,38 @@ class Memo:
             self._items[key] = (self.clock(), value)
 
 
-def visitor(request: Request) -> str:
-    raw = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+Networks = tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
+
+# Where the tunnel's connector can be: loopback and private ranges (Docker networks).
+DEFAULT_TRUSTED_PROXIES = "127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+
+
+def parse_networks(text: str) -> Networks:
+    """Comma-separated addresses or CIDR ranges; an invalid entry is an error at startup."""
+    return tuple(ipaddress.ip_network(item.strip(), strict=False) for item in text.split(",") if item.strip())
+
+
+def is_trusted(host: str, trusted: Networks) -> bool:
+    try:
+        address = ipaddress.ip_address(host.strip())
+    except ValueError:
+        return False
+    if address.version == 6 and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return any(address in network for network in trusted if network.version == address.version)
+
+
+def visitor(request: HTTPConnection, trusted: Networks = ()) -> str:
+    peer = request.client.host if request.client else "?"
+    forwarded = request.headers.get("cf-connecting-ip")
+    raw = forwarded if forwarded and is_trusted(peer, trusted) else peer
     try:
         address = ipaddress.ip_address(raw.strip())
     except ValueError:
         return raw
     if address.version == 6:
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
         return str(ipaddress.ip_network(f"{address}/64", strict=False))
     return str(address)
 
