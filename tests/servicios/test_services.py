@@ -3,8 +3,8 @@ import json
 import socket
 import time
 
-from plant_console.live import Live
-from plant_console.services import check, check_all, connect, load_services, uns_signal
+from plant_console.compartido.vivo import Live
+from plant_console.servicios.services import check, check_all, connect, load_services, uns_signal
 
 
 def run(coro):
@@ -48,7 +48,7 @@ def test_tcp_check_measures_or_fails():
 def test_slow_names_on_other_networks_do_not_make_a_reachable_service_look_down(monkeypatch):
     """Names that take seconds to fail (Docker asks the host's DNS) used to hold the
     lookups of reachable services past the TCP timeout: Grafana and the console looked down."""
-    from plant_console import services
+    from plant_console.servicios import services
 
     real = socket.getaddrinfo
     calls: list[str] = []

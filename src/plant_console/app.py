@@ -47,9 +47,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.datastructures import MutableHeaders
 
-from .live import Live, connect
-from .services import check_all, load_services
-from .showroom import (
+from .compartido.vivo import Live, connect
+from .escaparate.showroom import (
     DEFAULT_TRUSTED_PROXIES,
     Limiter,
     Memo,
@@ -58,6 +57,7 @@ from .showroom import (
     truthy,
     visitor,
 )
+from .servicios.services import check_all, load_services
 
 log = logging.getLogger("console")
 

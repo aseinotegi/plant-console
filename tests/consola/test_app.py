@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from plant_console.app import Settings, create_app
-from plant_console.live import Live
+from plant_console.compartido.vivo import Live
 
 RULES_TOPIC = "planta1/servicios/rules/config"
 RULE = {

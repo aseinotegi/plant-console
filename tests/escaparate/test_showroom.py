@@ -6,11 +6,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-from test_app import RULE, Plant, configure_vision, fake_robot
 
 from plant_console.app import Settings, create_app
-from plant_console.live import Live
-from plant_console.showroom import Limiter, Memo
+from plant_console.compartido.vivo import Live
+from plant_console.escaparate.showroom import Limiter, Memo
+from tests.consola.test_app import RULE, Plant, configure_vision, fake_robot
 
 TUNNEL = ("172.18.0.5", 50000)  # the tunnel connector, inside the private network
 TRIAL = {"poi": "PI-104", "file": "pi-104_4.25.jpg"}
@@ -272,7 +272,7 @@ def test_the_visitor_header_is_ignored_from_outside_the_tunnel():
 def test_the_visitor_header_counts_from_a_trusted_proxy_only():
     from starlette.requests import Request
 
-    from plant_console.showroom import DEFAULT_TRUSTED_PROXIES, parse_networks, visitor
+    from plant_console.escaparate.showroom import DEFAULT_TRUSTED_PROXIES, parse_networks, visitor
 
     def asks(peer: str, header: str | None, trusted: str = DEFAULT_TRUSTED_PROXIES) -> str:
         headers = [(b"cf-connecting-ip", header.encode())] if header else []
@@ -314,7 +314,7 @@ def test_the_default_socket_share_leaves_room_for_a_shared_address():
 
 def test_inter_is_served_by_the_console_and_the_policy_allows_only_its_own_fonts(tmp_path):
     """The type comes from the console itself (no CDN) and the policy does not open fonts to anyone else."""
-    fonts = Path(__file__).resolve().parents[1] / "web" / "public" / "fonts"
+    fonts = Path(__file__).resolve().parents[2] / "web" / "public" / "fonts"
     assert (fonts / "OFL.txt").read_text().startswith("Inter"), "la licencia OFL va con la fuente"
     (tmp_path / "fonts").mkdir()
     (tmp_path / "index.html").write_text("<!doctype html>")

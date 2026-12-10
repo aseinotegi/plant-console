@@ -21,7 +21,7 @@ from typing import Any
 
 import yaml
 
-from .live import Live
+from ..compartido.vivo import Live
 
 # A name on a network the console is not in takes seconds to fail: Docker forwards it
 # to the host's DNS. Those lookups get their own threads (uvloop's pool has only four,
