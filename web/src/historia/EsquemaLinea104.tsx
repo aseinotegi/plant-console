@@ -89,7 +89,7 @@ export function EsquemaLinea104({ valvula, pi, pt, ft, nivel, bomba, robot }: Pr
         XV-104
       </text>
       <text className="mm-val" x={100} y={132}>
-        {valvula.yendo ? "ORDEN DE CERRAR" : valvula.estado === "cerrada" ? "CERRADA" : valvula.estado === "abierta" ? "ABIERTA" : "SIN COMPROBAR"}
+        {valvula.yendo ? "CERRANDO" : valvula.estado === "cerrada" ? "CERRADA" : valvula.estado === "abierta" ? "ABIERTA" : "SIN COMPROBAR"}
       </text>
       <text className="mm-sub" x={100} y={149}>
         {valvula.detalle}

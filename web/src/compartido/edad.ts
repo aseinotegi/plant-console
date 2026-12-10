@@ -93,3 +93,8 @@ export function plazoDeRegla(reglas: readonly { when?: readonly CondicionDeRegla
     for (const c of [...(r.when ?? []), ...(r.clear_when ?? [])]) if (c.topic === topic && typeof c.max_age_s === "number" && c.max_age_s > 0) plazos.push(c.max_age_s);
   return plazos.length ? Math.min(...plazos) : undefined;
 }
+
+/** El límite de alarma que se aplica a una lectura: solo mientras la alarma esté activa. Sin ella, la lectura va en gris. */
+export function alarmaVigente(limiteBar: number, alarmaActiva: boolean): number | undefined {
+  return alarmaActiva ? limiteBar : undefined;
+}

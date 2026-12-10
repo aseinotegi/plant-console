@@ -138,7 +138,7 @@ export function Tour({ step, setStep, start, close }: ReturnType<typeof useTour>
       <div className="tour-veil">
         <div className="tour-box tour-welcome" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} ref={box}>
           <h2 id="tour-title">Bienvenido a la planta 1</h2>
-          <p>La planta, el PLC y el robot son simulados. El broker MQTT, las reglas y esta consola funcionan de verdad.</p>
+          <p>La planta, el PLC y el robot son simulados. El broker MQTT, las reglas y esta consola son reales.</p>
           <p className="muted">¿Te lo enseño en un minuto?</p>
           <div className="tour-actions">
             <button className="btn" onClick={close}>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { type Lectura, resumir } from "./sesion.ts";
-import { compararConPlc, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
+import { compararConPlc, leeGemini, lecturaCorta, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
 
 const l = (poi: string, valida: boolean, acierto: boolean | null, error: number | null, confianza: number | null): Lectura => ({ poi, valida, acierto, error, confianza });
 
@@ -40,8 +40,24 @@ test("foto y PLC coinciden dentro de la tolerancia, incluido el borde", () => {
 
 test("los estados y perfiles salen en castellano legible", () => {
   assert.equal(rotuloDeEstado("Fuera_de_soporte"), "Fuera de soporte");
-  assert.equal(rotuloDeEstado("OK"), "OK");
+  assert.equal(rotuloDeEstado("OK"), "En su sitio");
+  assert.equal(rotuloDeEstado("NOK"), "Fuera de su sitio");
   assert.equal(rotuloDeEstado(undefined), "—");
   assert.equal(rotuloDePerfil("manometro"), "Manómetro");
   assert.equal(rotuloDePerfil(undefined), "—");
+});
+
+test("la lectura de una foto lleva un decimal, también en la etiqueta sobre la imagen", () => {
+  assert.equal(lecturaCorta(5.3, "bar"), "5,3 bar");
+  assert.equal(lecturaCorta(5.3, "bar").includes("5,30"), false);
+  assert.equal(lecturaCorta("OK"), "En su sitio");
+  assert.equal(lecturaCorta(null), "sin lectura");
+});
+
+test("la frase de Gemini sigue al proveedor de los ensayos, no al de la ronda", () => {
+  assert.equal(leeGemini({ provider: "replay", trial_provider: "gemini" }), true);
+  assert.equal(leeGemini({ provider: "replay", trial_provider: "ollama" }), false);
+  assert.equal(leeGemini({ provider: "gemini" }), true);
+  assert.equal(leeGemini({ provider: "replay" }), false);
+  assert.equal(leeGemini({}), false);
 });

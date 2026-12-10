@@ -9,6 +9,9 @@ import { decimal, decimalesDe, duracion, hace, limite, porcentaje } from "../com
 import { DB1, T } from "../compartido/topics";
 import { useEscenario } from "../compartido/useEscenario";
 import { useConexion, useLectura } from "../compartido/useLectura";
+import { useEstadoDeReglas } from "../compartido/useReglas";
+import { rotuloDeMarcha } from "../compartido/valores";
+import { alarmaVigente } from "../compartido/edad";
 import { valorCercano } from "../compartido/series";
 import { payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
 import { useServices } from "../arquitectura";
@@ -17,12 +20,15 @@ import { Photo } from "../vision";
 import { AlarmasActivas } from "./AlarmasActivas";
 import { EsquemaLinea104, type Medida } from "./EsquemaLinea104";
 import { PasosDeLaHistoria } from "./PasosDeLaHistoria";
+import { textoDelHistorico } from "./puertas";
 import { useHistoria } from "./useHistoria";
+import { useRobotEnPasillo } from "./useRobotEnPasillo";
 
 const TOLERANCIA_BAR = 0.2;
 
-function motivoDe(estado: string, limiteBar: number, plazoS: number | undefined, tipo: "plc" | "foto"): string {
+function motivoDe(estado: string, limiteBar: number, plazoS: number | undefined, tipo: "plc" | "foto", valor?: number | null): string {
   if (estado === "alarma") return `Alarma alta, límite ${limite(limiteBar)}`;
+  if (estado === "normal" && typeof valor === "number" && valor > limiteBar) return `Por encima de ${limite(limiteBar)}, la regla aún no ha saltado`;
   if (estado === "caducada") return `${tipo === "foto" ? "Foto vieja" : "Dato viejo"}${plazoS ? `, caduca a los ${plazoS} s` : ""}`;
   if (estado === "sinconexion") return "Sin conexión con la planta";
   if (estado === "sindato") return "Todavía sin dato";
@@ -41,8 +47,12 @@ export function HomePage() {
   const rearme = regla?.rearme ?? 5.5;
   const sinConexion = conexion.tipo === "sinconexion";
 
-  const pt = useLectura(T.pt104, "plc", limiteBar);
-  const pi = useLectura(T.pi104, "foto", limiteBar);
+  // Una lectura alta solo lleva la marca de alarma mientras la regla de la orden esté activa.
+  const reglas = useEstadoDeReglas();
+  const alarmaActiva = reglas.some((r) => r.id === regla?.id && r.activa);
+  const pt = useLectura(T.pt104, "plc", alarmaVigente(limiteBar, alarmaActiva));
+  const pi = useLectura(T.pi104, "foto", alarmaVigente(limiteBar, alarmaActiva));
+  const robot = useRobotEnPasillo();
   const ft = useLectura(T.ft104, "plc");
   const nivel = useLectura(T.lt101, "plc");
   const bomba = useLectura(T.p104Run, "plc");
@@ -74,15 +84,15 @@ export function HomePage() {
   const coinciden = fotoPlc !== undefined && fotoValor !== undefined && Math.abs(fotoPlc - fotoValor) <= TOLERANCIA_BAR;
 
   const temas = [...live.topics.keys()].filter((t) => !t.startsWith("$SYS")).length;
-  const historian = live.get(`${T.services}historian`);
+  const baseDeDatos = payloadOf(live.get(`${T.services}historian/db`)).value;
   const enMarcha = servicios.filter((s) => s.estado === "ok").length;
-  const ultimoDato = stamp(historian);
+  const ultimoDato = plc.length ? plc[plc.length - 1][0] : undefined;
 
   const puertas = [
     { ruta: "plc", titulo: "PLC", texto: `S7 simulado, ${DB1.length} señales` },
     { ruta: "uns", titulo: "UNS", texto: `${temas} temas` },
     { ruta: "mqtt", titulo: "MQTT", texto: `${live.rate} mensajes/s` },
-    { ruta: "historico", titulo: "Histórico", texto: ultimoDato === undefined ? "Sin datos aún" : `Último dato ${hace(ahora - ultimoDato)}` },
+    { ruta: "historico", titulo: "Histórico", texto: textoDelHistorico(baseDeDatos, ultimoDato, ahora, hace) },
     { ruta: "arquitectura", titulo: "Arquitectura", texto: `${enMarcha} de ${servicios.length} servicios en marcha` },
   ];
 
@@ -105,9 +115,9 @@ export function HomePage() {
           unidad="bar"
           decimales={2}
           estado={pt.estado}
-          escala={[0, 8]}
+          escala={[0, 10]}
           limite={limiteBar}
-          motivo={motivoDe(pt.estado, limiteBar, pt.plazoS, "plc")}
+          motivo={motivoDe(pt.estado, limiteBar, pt.plazoS, "plc", pt.valor)}
           edad={pt.edadS === undefined ? "sin dato" : hace(pt.edadS)}
         />
       </section>
@@ -137,20 +147,21 @@ export function HomePage() {
               valvula={{
                 estado: estadoValvula,
                 yendo,
-                detalle: yendo ? "el robot va a cerrarla" : estadoValvula ? "comprobada por el robot" : "sin comprobar",
+                detalle: yendo ? "orden de cerrar" : estadoValvula ? "comprobada por el robot" : "sin comprobar",
               }}
               pi={medida(pi, "bar", "foto")}
               pt={medida(pt, "bar", "plc")}
               ft={medida(ft, "m³/h", "plc")}
               nivel={{ ...medida(nivel, "%", "plc"), fraccion: typeof nivel.valor === "number" ? nivel.valor / 100 : 0 }}
-              bomba={{ texto: bomba.valor ? "en marcha" : bomba.valor === 0 ? "parada" : "—", rotulo: bomba.edadS === undefined ? "sin dato" : hace(bomba.edadS), estado: bomba.estado }}
+              robot={robot}
+              bomba={{ texto: rotuloDeMarcha(bomba.valor), rotulo: bomba.edadS === undefined ? "sin dato" : hace(bomba.edadS), estado: bomba.estado }}
             />
           </div>
           <div className="tarjeta mimico-solo-movil">
             <div className="tarjeta-cab">
               <h3>Válvula XV-104</h3>
             </div>
-            <p className="lead">{yendo ? "Orden de cerrar" : estadoValvula === "cerrada" ? "Cerrada" : estadoValvula === "abierta" ? "Abierta" : "Sin comprobar"}</p>
+            <p className="lead">{yendo ? "Cerrando" : estadoValvula === "cerrada" ? "Cerrada" : estadoValvula === "abierta" ? "Abierta" : "Sin comprobar"}</p>
             <p className="meta">{yendo ? "El robot va a cerrarla." : "Comprobada por el robot."}</p>
           </div>
         </div>

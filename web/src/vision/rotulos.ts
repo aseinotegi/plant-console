@@ -1,9 +1,12 @@
 // Textos de la página de visión que salen de datos: nombres de estado, perfiles y comparación foto-PLC.
 
-/** «Fuera_de_soporte» → «Fuera de soporte». OK y NOK se quedan como están. */
+import { cantidad } from "../compartido/numeros.ts";
+
+/** «Fuera_de_soporte» → «Fuera de soporte»; OK y NOK, que dicen los extintores, → «En su sitio» y «Fuera de su sitio». */
 export function rotuloDeEstado(valor: unknown): string {
   if (typeof valor !== "string" || valor === "") return "—";
-  if (valor === "OK" || valor === "NOK") return valor;
+  if (valor === "OK") return "En su sitio";
+  if (valor === "NOK") return "Fuera de su sitio";
   const texto = valor.replace(/_/g, " ");
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
@@ -27,4 +30,22 @@ export function compararConPlc(foto: number, plc: number, tolerancia: number): C
   const diferencia = Math.abs(foto - plc);
   // El margen de redondeo evita que 0,2 exactos caigan fuera por la coma flotante.
   return { coinciden: diferencia <= tolerancia + 1e-9, diferencia };
+}
+
+/** La lectura de una foto en una línea: «5,3 bar» (un decimal), «En su sitio» o «sin lectura». */
+export function lecturaCorta(valor: unknown, unidad?: string): string {
+  if (valor === null || valor === undefined) return "sin lectura";
+  if (typeof valor === "number") return cantidad(valor, unidad, "foto");
+  return rotuloDeEstado(valor);
+}
+
+export interface ConfigDelInspector {
+  [clave: string]: unknown;
+  provider?: unknown;
+  trial_provider?: unknown;
+}
+
+/** ¿La foto que sube el visitante la lee Gemini (Google)? Lo dice el proveedor de los ensayos, no el de la ronda. */
+export function leeGemini(config: ConfigDelInspector): boolean {
+  return String(config.trial_provider ?? config.provider) === "gemini";
 }

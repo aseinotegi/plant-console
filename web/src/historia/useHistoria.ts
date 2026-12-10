@@ -7,6 +7,7 @@ import { usePlant } from "../planta";
 import { CLEAR_BAR, HIGH_BAR, T } from "../compartido/topics";
 import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
 import { type Cambio, derivarHistoria, type Historia } from "./pasos";
+import { longitud } from "./ruta";
 
 interface CondicionConUmbral {
   topic?: string;
@@ -24,12 +25,6 @@ function cambios(events: Entry[], actual: Entry | undefined, topic: string, clav
     if (!lista.some((c) => c.estado === estado && Math.abs(c.t - t) < 0.5)) lista.push({ t, estado });
   }
   return lista.sort((a, b) => a.t - b.t);
-}
-
-function longitud(puntos: [number, number][]): number {
-  let total = 0;
-  for (let i = 1; i < puntos.length; i++) total += Math.hypot(puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]);
-  return total;
 }
 
 export interface Seguimiento {

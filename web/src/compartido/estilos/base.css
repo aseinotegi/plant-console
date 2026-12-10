@@ -955,3 +955,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .row-value { min-width: 0; max-width: 100%; }
   .ellipsis { max-width: 100%; white-space: normal; }
 }
+.analog-esc span.abs:first-child { transform: none; }
+.analog-esc span.abs:last-child { transform: translateX(-100%); }
+.analog .punt.fuera { border-left-style: dashed; }
+.senal-pie .fuera-txt { color: var(--ink1); font-weight: 600; }
+.historia, .despues { list-style: none; margin: 0; padding: 0; }

@@ -2,6 +2,32 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.2.0 — 10/12/2026
+
+### Aspecto nuevo
+- La portada cuenta la sobrepresión paso a paso, en cinco pasos con su dato y su hora: sube la presión, la foto y
+  el PLC coinciden, salta la regla, el robot cierra la XV-104 y baja la presión. Cuando acaba, se queda como
+  «Último ciclo». Incluye una gráfica de los últimos 5 minutos, el esquema de la línea 104, la foto del PI-104
+  comparada con el PLC y las alarmas activas.
+- Fondo azul noche. Cian (`#22d3ee`) solo para lo que se puede pulsar, como en andersein.com. Gris para lo normal,
+  rojo para alarma y ámbar para aviso. Inter servida por la propia consola (licencia OFL), sin CDN.
+- Cada dato dice de cuándo es. Una lectura vieja sale tachada y en gris, nunca en rojo. Un valor solo lleva marca
+  de alarma mientras la alarma está activa. Sin conexión aparece una banda arriba y los datos pasan a caducados.
+- Cabecera con «Planta simulada» y banda de alarma con el paso en curso. En el móvil, barra de pestañas abajo y
+  ninguna página se sale de la pantalla a 390 px.
+- Visión se abre en el PI-104 y dice qué leyó, con qué confianza, si coincide con el PLC y qué modelo lee tu foto.
+- Todos los textos están en castellano y reescritos con frases cortas.
+
+### Por dentro
+- La web se organiza por dominio (Screaming Architecture): `historia/`, `planta/`, `vision/`, `reglas/`…, más
+  `compartido/`. Una prueba de arquitectura impide que la lógica importe React y que un dominio entre en las
+  tripas de otro.
+- 97 pruebas de la web: formato, edad de los datos, pasos de la historia, escala, contraste de colores, idioma y
+  arquitectura.
+
+La API, los topics, el modo escaparate, la CSP y los límites no cambian.
+(aseinotegi/plant-console#4, PR #5)
+
 ## 1.1.0 — 10/12/2026
 
 ### Seguridad

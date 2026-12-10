@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { caducada, edad, estadoConexion, estadoDe, periodoDe, plazoDe, PLAZO_FOTO_S, PLAZO_PLC_S } from "./edad.ts";
+import { alarmaVigente, caducada, edad, estadoConexion, estadoDe, periodoDe, plazoDe, PLAZO_FOTO_S, PLAZO_PLC_S } from "./edad.ts";
 
 const AHORA = 1_000_000;
 
@@ -80,4 +80,11 @@ test("el plazo de un dato se lee de las condiciones de las reglas, el menor si h
   assert.equal(plazoDeRegla(reglas, "b"), 30);
   assert.equal(plazoDeRegla(reglas, "c"), undefined);
   assert.equal(plazoDeRegla([], "a"), undefined);
+});
+
+test("una lectura alta solo lleva la marca de alarma mientras la alarma está activa", () => {
+  const foto = { valor: 8, edadS: 33, plazoS: 45, conexion: true };
+  assert.equal(estadoDe({ ...foto, limiteAlarma: alarmaVigente(6, false) }), "normal");
+  assert.equal(estadoDe({ ...foto, limiteAlarma: alarmaVigente(6, true) }), "alarma");
+  assert.equal(alarmaVigente(6, false), undefined);
 });

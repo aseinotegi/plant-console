@@ -6,6 +6,7 @@ import { payloadOf, type LiveStore } from "../compartido/vivo";
 import { type Ensayo, lanzarEnsayo, nuevaPeticion, type PoiConfig } from "./ensayo";
 import { InspectionImage } from "./InspectionImage";
 import { PanelLectura } from "./PanelLectura";
+import { leeGemini } from "./rotulos";
 
 export const MAX_BYTES = 8 * 1024 * 1024;
 type Clase = "manometro" | "extintor";
@@ -38,7 +39,7 @@ export function TuFoto({ live, pois, config }: { live: LiveStore; pois: Record<s
   const [encima, setEncima] = useState(false);
   const poi = puntoPara(pois, clase);
   const porHora = live.trialsPerHour;
-  const gemini = String(config.trial_provider ?? config.provider) === "gemini";
+  const gemini = leeGemini(config);
 
   const elegir = (imagen: File | undefined) => {
     setFallo(null);
