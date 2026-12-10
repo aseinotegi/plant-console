@@ -92,3 +92,31 @@ test("ningún color suelto en los componentes: salen de las fichas de estilo", (
   const sueltos = produccion.filter((f) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(leer(f).replace(/\/\/.*$/gm, "")));
   assert.deepEqual(sueltos.map(rel), []);
 });
+
+test("no hay pie de página y los créditos de las fotos siguen junto a ellas", () => {
+  assert.equal(existsSync(join(SRC, "app/Pie.tsx")), false);
+  assert.ok(!produccion.some((f) => /<footer\b/.test(leer(f))), "ninguna página lleva <footer>");
+  assert.ok(!leer(join(SRC, "compartido/estilos/base.css")).includes(".pie"), "sin CSS del pie");
+  assert.match(leer(join(SRC, "app/Cabecera.tsx")), /Planta simulada/);
+  // Cada vista que pinta una foto de archivo muestra autor y licencia al lado.
+  for (const f of ["vision/Photo.tsx", "vision/VisionPage.tsx"]) {
+    const t = leer(join(SRC, f));
+    assert.match(t, /\.autor\b/, `${f} muestra el autor`);
+    assert.match(t, /\.licencia\b/, `${f} muestra la licencia`);
+  }
+  // Cualquier sitio que pida una foto del catálogo (<img>, backgroundImage…) es de Photo, de
+  // VisionPage (la grande y las miniaturas) o de TuFoto (la del visitante), y lleva su crédito.
+  const pidenFoto = produccion.filter((f) => /\/api\/fotos\//.test(leer(f))).map(rel).sort();
+  assert.deepEqual(pidenFoto, ["compartido/vivo.ts", "vision/VisionPage.tsx"]); // vivo.ts solo guarda las URL
+  const mini = leer(join(SRC, "vision/VisionPage.tsx")).match(/<button key=\{f\} className="caso"[\s\S]*?<\/button>/)?.[0] ?? "";
+  assert.match(mini, /api\/fotos\//, "las miniaturas están en el botón .caso");
+  assert.match(mini, /\{c\.autor\}/, "cada miniatura lleva su autor");
+  assert.match(mini, /\{c\.licencia\}/, "cada miniatura lleva su licencia");
+  const css = leer(join(SRC, "compartido/estilos/base.css"));
+  const regla = css.match(/\.caso \.credito-mini\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(regla, "hay regla para el crédito de la miniatura");
+  assert.doesNotMatch(regla, /ellipsis|nowrap|overflow:\s*hidden/, "el crédito de la miniatura no se recorta");
+  // Toda foto de archivo sale de Photo o de VisionPage.
+  const conFoto = produccion.filter((f) => /<Photo\b|<InspectionImage\b/.test(leer(f))).map(rel).sort();
+  assert.deepEqual(conFoto, ["historia/HomePage.tsx", "planta/RobotPage.tsx", "vision/TuFoto.tsx", "vision/VisionPage.tsx"]);
+});

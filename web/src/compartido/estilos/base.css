@@ -46,8 +46,6 @@ p { margin: 0 0 8px; }
 .ayuda { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line2); background: none; color: var(--ink2); font: 600 14px var(--body); cursor: pointer; }
 .ayuda:hover { color: var(--ink1); }
 .pagina { max-width: 1232px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
-.pie { max-width: 1232px; margin: 0 auto; padding: var(--s4) var(--s5) var(--s6); border-top: 1px solid var(--line1); color: var(--ink3); font-size: var(--t-meta); }
-.pie a { color: var(--ink2); }
 .banda { display: flex; align-items: center; gap: var(--s3); padding: 10px var(--s5); background: var(--alarmbg); border-bottom: 1px solid var(--alarm); color: var(--ink1); }
 .banda b { font-weight: 650; }
 .banda .paso-ahora { margin-left: auto; white-space: nowrap; }
@@ -63,7 +61,6 @@ p { margin: 0 0 8px; }
   .nav, .ayuda { display: none; }
   .planta-id span { display: none; }
   .pagina { padding: var(--s4) var(--s4) 96px; }
-  .pie { padding: var(--s4) var(--s4) 96px; }
   .banda { padding: 10px var(--s4); display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); align-items: start; position: sticky; top: 52px; z-index: 15; }
   .banda .paso-ahora { margin-left: 0; grid-column: 2; white-space: normal; }
   .banda a { display: none; }
@@ -859,6 +856,7 @@ table.services .num { text-align: right; white-space: nowrap; }
 .graf.estrecha{display:none}
 
 .caso small{display:block;color:var(--ink3);font-size:var(--t-meta)}
+.caso .credito-mini{max-width:22ch;white-space:normal;overflow-wrap:anywhere}
 .caso[aria-pressed="true"]{border-color:var(--ink1);box-shadow:inset 0 -2px 0 var(--ink1)}
 .caso.sube{border-style:dashed;padding:0 var(--s3);margin-left:auto;color:var(--ink2)}
 .foto-pie{display:flex;justify-content:space-between;gap:var(--s3);align-items:flex-start}

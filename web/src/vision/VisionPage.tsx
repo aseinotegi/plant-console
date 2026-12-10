@@ -10,7 +10,7 @@ import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/viv
 import { archivoDe, type Ensayo, esReal, juzgar, lanzarEnsayo, nuevaPeticion, type PoiConfig } from "./ensayo";
 import { InspectionImage } from "./InspectionImage";
 import { PanelLectura } from "./PanelLectura";
-import { leeGemini, rotuloDeEstado, rotuloDePerfil } from "./rotulos";
+import { leeGemini, lecturaDePunto, rotuloDeEstado, rotuloDePerfil } from "./rotulos";
 import { type Lectura, resumir } from "./sesion";
 import { SesionDeVision } from "./SesionDeVision";
 import { TuFoto } from "./TuFoto";
@@ -69,7 +69,7 @@ export function VisionPage() {
   const resumenDe = (id: string) => {
     const e = ultima(id);
     const p = payloadOf(e);
-    const valor = p.value === null || p.value === undefined ? "sin lectura" : typeof p.value === "number" ? cantidad(p.value, typeof p.unit === "string" ? p.unit : pois[id]?.expect?.unit, "foto") : rotuloDeEstado(p.value);
+    const valor = !e || p.value === null || p.value === undefined ? lecturaDePunto(!!e, p.value, undefined, p) : typeof p.value === "number" ? cantidad(p.value, typeof p.unit === "string" ? p.unit : pois[id]?.expect?.unit, "foto") : rotuloDeEstado(p.value);
     const t = stamp(e);
     return { e, p, valor, edad: t === undefined ? "" : hace(ahora - t) };
   };
@@ -161,6 +161,11 @@ export function VisionPage() {
                       <span>
                         {c.valor ? (cfg?.expect ? cantidad(Number(c.valor), cfg.expect.unit, "foto") : rotuloDeEstado(c.valor)) : "ilegible"}
                         <small>{c.condicion}</small>
+                        <small className="credito-mini">
+                          {c.autor}
+                          <br />
+                          {c.licencia}
+                        </small>
                       </span>
                     </button>
                   );

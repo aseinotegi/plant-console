@@ -2,6 +2,20 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.2.2 — 10/12/2026
+
+### Cambiado
+- Se quita el pie de página. «Planta simulada» sigue en la cabecera y la visita guiada explica qué parte es simulada.
+- Cada foto de archivo lleva su autor y su licencia junto a ella, también las miniaturas de Visión, como exige CC BY-SA. Si los créditos aún no han llegado, la foto no se enseña.
+(#10, PR #12)
+
+## 1.2.1 — 10/12/2026
+
+### Arreglado
+- La tarjeta «Histórico» de la portada mira el latido del historiador y ya no la última presión que la consola tiene en memoria. Si el historiador deja de dar señal más de 15 s, dice «Historiador sin señal»; si la base no responde, «Base de datos sin conexión».
+- Visión distingue los puntos que el robot aún no ha visitado («Sin visitar») de las fotos que no se pudieron leer («No legible»), de un fallo del inspector («Fallo al leer») y de una foto que llegó caducada («Foto caducada»).
+(#8, PR #13)
+
 ## 1.2.0 — 10/12/2026
 
 ### Aspecto nuevo
