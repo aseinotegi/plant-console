@@ -6,6 +6,7 @@ import { repartir, useEstadoDeReglas } from "../compartido/useReglas";
 import { Valor } from "../compartido/Valor";
 import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { PlantMap } from "./PlantMap";
+import { sinValor } from "../compartido/inspeccion";
 import { Photo } from "../vision";
 import { ROBOT_STATE, ago, clock, dec, describe, qualityLabel, qualityTone, reasonLabel, show } from "../compartido/format";
 import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
@@ -173,7 +174,7 @@ function DeviceCard({ device: d, onClose }: { device: Device; plant: Plant; onCl
         <>
           <Photo entry={inspection} />
           <Row label="Lectura">
-            {i.value === null || i.value === undefined ? "sin lectura" : `${show(i.value)}${i.unit ? ` ${i.unit}` : ""}`}
+            {i.value === null || i.value === undefined ? sinValor(i) : `${show(i.value)}${i.unit ? ` ${i.unit}` : ""}`}
           </Row>
           <Row label="Calidad">
             <Badge tone={qualityTone(i.quality)}>{qualityLabel(i.quality)}</Badge> {reasonLabel(i.status_reason)}

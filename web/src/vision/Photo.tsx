@@ -25,7 +25,7 @@ export function Photo({ entry, small = false }: { entry: Entry | undefined; smal
             className={`bounding-box ${p.quality === "good" ? "ok" : "warn"}`}
             style={{ left: `${box[0] / 10}%`, top: `${box[1] / 10}%`, width: `${(box[2] - box[0]) / 10}%`, height: `${(box[3] - box[1]) / 10}%` }}
           >
-            <span>{`${show(p.poi)} · ${lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined)}`}</span>
+            <span>{`${show(p.poi)} · ${lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined, p)}`}</span>
           </div>
         </div>
       ) : (
