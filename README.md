@@ -97,7 +97,7 @@ If `TRUSTED_PROXIES` is wrong, every visitor counts as one and the rationing blo
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                                  # 25 tests, no broker needed
+pytest -q                                  # no broker needed
 MQTT_USERNAME=console MQTT_PASSWORD=demo-console plant-console
 
 cd web && npm install && npm run dev       # http://localhost:5173, /api goes to :8000
@@ -105,9 +105,12 @@ cd web && npm install && npm run dev       # http://localhost:5173, /api goes to
 
 ```text
 src/plant_console/
-  live.py        UNS → last value per topic, trends, event log, listeners
-  app.py         HTTP + WebSocket API, rules and checks through the UNS, serves the web app
-  services.py    container health, checked from the console's own networks
+  app.py         assembles the domains (entry point: plant-console)
+  compartido/    settings, the live picture of the UNS (vivo.py), shared HTTP helpers
+  uns/           MQTT connection (mqtt.py), /api/uns, /api/historia, /api/ws (http.py)
+  planta/ escenario/ reglas/ vision/ seguridad/ servicios/   one domain each, routes in http.py
+  escaparate/    showroom mode: limits, body caps, security headers
+tests/<domain>/  tests by domain; tests/arquitectura/ reads the imports
 web/src/                      one folder per domain, each with its page, API calls, hooks and pure logic
   app/           startup, routes, header, alarm band, mobile tabs, architecture test
   compartido/    what two or more domains use: tokens and base styles, number format,

@@ -9,8 +9,8 @@ from starlette.websockets import WebSocketDisconnect
 
 from plant_console.app import Settings, create_app
 from plant_console.compartido.vivo import Live
-from plant_console.escaparate.showroom import Limiter, Memo
-from tests.consola.test_app import RULE, Plant, configure_vision, fake_robot
+from plant_console.escaparate import Limiter, Memo
+from tests.compartido.falsos import RULE, Plant, configure_vision, fake_robot
 
 TUNNEL = ("172.18.0.5", 50000)  # the tunnel connector, inside the private network
 TRIAL = {"poi": "PI-104", "file": "pi-104_4.25.jpg"}
@@ -184,7 +184,7 @@ def uploading_app(monkeypatch, **env: str):
     decoded = []
     real = base64.b64decode
     monkeypatch.setattr(
-        "plant_console.app.base64.b64decode", lambda *a, **k: decoded.append(1) or real(*a, **k)
+        "plant_console.vision.http.base64.b64decode", lambda *a, **k: decoded.append(1) or real(*a, **k)
     )
     return app, live, plant, decoded
 
@@ -272,7 +272,8 @@ def test_the_visitor_header_is_ignored_from_outside_the_tunnel():
 def test_the_visitor_header_counts_from_a_trusted_proxy_only():
     from starlette.requests import Request
 
-    from plant_console.escaparate.showroom import DEFAULT_TRUSTED_PROXIES, parse_networks, visitor
+    from plant_console.compartido.red import DEFAULT_TRUSTED_PROXIES, parse_networks
+    from plant_console.escaparate import visitor
 
     def asks(peer: str, header: str | None, trusted: str = DEFAULT_TRUSTED_PROXIES) -> str:
         headers = [(b"cf-connecting-ip", header.encode())] if header else []
