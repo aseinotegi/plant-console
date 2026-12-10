@@ -3,6 +3,7 @@
 // useLive(); updates are batched to one render per animation frame.
 
 import { useSyncExternalStore } from "react";
+import { decimal } from "./lib/numeros";
 
 export type Payload = { value?: unknown; [key: string]: unknown };
 
@@ -51,7 +52,11 @@ export function summary(entry: Entry | undefined): string {
   if (!entry) return "—";
   if (typeof entry.payload === "string") return entry.payload;
   const p = entry.payload;
-  if ("value" in p) return p.value === null ? "—" : typeof p.value === "object" ? JSON.stringify(p.value) : String(p.value);
+  if ("value" in p) {
+    if (p.value === null) return "—";
+    if (typeof p.value === "number") return decimal(p.value, Number.isInteger(p.value) ? 0 : 2);
+    return typeof p.value === "object" ? JSON.stringify(p.value) : String(p.value);
+  }
   return Object.entries(p)
     .filter(([k, v]) => k !== "ts" && (typeof v !== "object" || v === null))
     .slice(0, 3)

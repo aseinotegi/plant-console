@@ -1,27 +1,19 @@
 import type { Entry, Payload } from "./live";
 import { payloadOf } from "./live";
+import { decimal, hace, hora } from "./lib/numeros";
 import { T } from "./topics";
 
 export function ago(t: number | undefined, now: number): string {
-  if (t === undefined) return "—";
-  const s = Math.max(0, Math.round(now - t));
-  if (s < 60) return `hace ${s} s`;
-  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
-  return `hace ${Math.floor(s / 3600)} h`;
+  return t === undefined ? "—" : hace(now - t);
 }
 
 export function clock(t: number): string {
-  return new Date(t * 1000).toLocaleTimeString("es-ES", { hour12: false });
+  return hora(t);
 }
 
 /** A number the Spanish way (6,71), with a fixed number of decimals. */
-export function dec(v: unknown, digits = 2): string {
-  return typeof v === "number" && Number.isFinite(v)
-    ? v.toLocaleString("es-ES", { minimumFractionDigits: digits, maximumFractionDigits: digits })
-    : "—";
-}
-
-export const num = dec;
+export const dec = decimal;
+export const num = decimal;
 
 export function show(v: unknown): string {
   if (v === null || v === undefined) return "—";
