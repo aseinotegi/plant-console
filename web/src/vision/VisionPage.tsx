@@ -162,7 +162,9 @@ export function VisionPage() {
                         {c.valor ? (cfg?.expect ? cantidad(Number(c.valor), cfg.expect.unit, "foto") : rotuloDeEstado(c.valor)) : "ilegible"}
                         <small>{c.condicion}</small>
                         <small className="credito-mini">
-                          {c.autor}, {c.licencia}
+                          {c.autor}
+                          <br />
+                          {c.licencia}
                         </small>
                       </span>
                     </button>

@@ -112,6 +112,10 @@ test("no hay pie de página y los créditos de las fotos siguen junto a ellas", 
   assert.match(mini, /api\/fotos\//, "las miniaturas están en el botón .caso");
   assert.match(mini, /\{c\.autor\}/, "cada miniatura lleva su autor");
   assert.match(mini, /\{c\.licencia\}/, "cada miniatura lleva su licencia");
+  const css = leer(join(SRC, "compartido/estilos/base.css"));
+  const regla = css.match(/\.caso \.credito-mini\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(regla, "hay regla para el crédito de la miniatura");
+  assert.doesNotMatch(regla, /ellipsis|nowrap|overflow:\s*hidden/, "el crédito de la miniatura no se recorta");
   // Toda foto de archivo sale de Photo o de VisionPage.
   const conFoto = produccion.filter((f) => /<Photo\b|<InspectionImage\b/.test(leer(f))).map(rel).sort();
   assert.deepEqual(conFoto, ["historia/HomePage.tsx", "planta/RobotPage.tsx", "vision/TuFoto.tsx", "vision/VisionPage.tsx"]);
