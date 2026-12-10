@@ -58,3 +58,11 @@ export interface ConfigDelInspector {
 export function leeGemini(config: ConfigDelInspector): boolean {
   return String(config.trial_provider ?? config.provider) === "gemini";
 }
+
+export type FotoDe = "sin-credito" | "archivo" | "generada";
+
+/** De dónde es una foto según su crédito. Sin crédito conocido no se pinta: no se sabe de quién es. */
+export function origenDeFoto(credito: { licencia: string } | undefined): FotoDe {
+  if (!credito) return "sin-credito";
+  return credito.licencia.startsWith("CC") ? "archivo" : "generada";
+}

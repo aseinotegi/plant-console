@@ -1,6 +1,6 @@
 import { show } from "../compartido/format";
 import { type Entry, payloadOf, useLive } from "../compartido/vivo";
-import { lecturaCorta } from "./rotulos";
+import { lecturaCorta, origenDeFoto } from "./rotulos";
 import { coordinates, OtherBoxes, others } from "./InspectionImage";
 
 /** The photo behind an inspection, with its author and licence. */
@@ -11,9 +11,9 @@ export function Photo({ entry, small = false }: { entry: Entry | undefined; smal
   if (!url) return <div className={`photo noimg ${small ? "small" : ""}`}>Foto no disponible todavía</div>;
   const file = url.split("/").pop() ?? "";
   const credit = live.credits[file];
-  const real = credit && credit.licencia.startsWith("CC");
-  // Generated images are not shown anywhere, only real photos.
-  if (credit && !real) return <div className={`photo noimg ${small ? "small" : ""}`}>Foto no disponible todavía</div>;
+  // Only archive photos with a known author and licence are shown: not generated ones, and not
+  // a photo whose credit has not arrived (or failed to load) yet.
+  if (origenDeFoto(credit) !== "archivo") return <div className={`photo noimg ${small ? "small" : ""}`}>Foto no disponible todavía</div>;
   const box = coordinates(p.bbox_2d);
   return (
     <figure className={`photo-frame ${small ? "small" : ""}`}>
@@ -33,17 +33,11 @@ export function Photo({ entry, small = false }: { entry: Entry | undefined; smal
       )}
       {!small && (
         <figcaption>
-          {real ? (
-            <>
-              Foto de archivo, la demo no tiene cámara.{" "}
-              <a href={credit.fuente} target="_blank" rel="noreferrer">
-                {credit.autor}
-              </a>
-              , {credit.licencia}
-            </>
-          ) : (
-            "Foto generada para la demo"
-          )}
+          Foto de archivo, la demo no tiene cámara.{" "}
+          <a href={credit.fuente} target="_blank" rel="noreferrer">
+            {credit.autor}
+          </a>
+          , {credit.licencia}
         </figcaption>
       )}
     </figure>
