@@ -6,6 +6,7 @@ import { decimal, decimalesDe, hace, limite, porcentaje } from "../compartido/nu
 import { reasonLabel, show } from "../compartido/format";
 import { T } from "../compartido/topics";
 import { type Entry, type LiveStore, payloadOf, stamp, useNow } from "../compartido/vivo";
+import { valorCercano } from "../compartido/series";
 import { bonito, type PoiConfig, TOLERANCIA_FOTO_BAR } from "./ensayo";
 import { compararConPlc, rotuloDeEstado, rotuloDePerfil } from "./rotulos";
 
@@ -49,8 +50,7 @@ export function PanelLectura({ live, poi, cfg, config, entry, real, conRegla }: 
   const confianza = typeof p.confidence === "number" ? p.confidence : undefined;
   const minimo = cfg?.min_confidence ?? 0.7;
   // El PLC se compara en el momento de la foto: el punto de la serie más cercano, a menos de 5 s.
-  const cercano = conRegla && t !== undefined ? (live.trends.get(T.pt104) ?? []).reduce<[number, number] | undefined>((mejor, q) => (!mejor || Math.abs(q[0] - t) < Math.abs(mejor[0] - t) ? q : mejor), undefined) : undefined;
-  const plc = { value: cercano && t !== undefined && Math.abs(cercano[0] - t) <= 5 ? cercano[1] : undefined };
+  const plc = { value: conRegla && t !== undefined ? valorCercano(live.trends.get(T.pt104) ?? [], t, 5) : undefined };
   const comparacion = numerico && typeof plc.value === "number" ? compararConPlc(p.value as number, plc.value, TOLERANCIA_FOTO_BAR) : undefined;
   const limiteBar = 6;
   const respuesta = typeof p.evidence === "string" && p.evidence ? p.evidence : typeof p.error === "string" ? p.error : "";

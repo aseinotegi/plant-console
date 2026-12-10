@@ -68,7 +68,7 @@ function Instrumento({ x, letras, numero }: { x: number; letras: string; numero:
 }
 
 export function EsquemaLinea104({ valvula, pi, pt, ft, nivel, bomba, robot }: Props) {
-  const cerrada = valvula.estado === "cerrada";
+  const cerrada = valvula.estado === "cerrada" && !valvula.yendo;
   const robotX = robot ? 58 + robot.fraccion * (672 - 58) : 0;
   const nivelAlto = 36 * Math.min(1, Math.max(0, nivel.fraccion));
   return (
@@ -89,7 +89,7 @@ export function EsquemaLinea104({ valvula, pi, pt, ft, nivel, bomba, robot }: Pr
         XV-104
       </text>
       <text className="mm-val" x={100} y={132}>
-        {valvula.estado === "cerrada" ? "CERRADA" : valvula.estado === "abierta" ? "ABIERTA" : "SIN COMPROBAR"}
+        {valvula.yendo ? "ORDEN DE CERRAR" : valvula.estado === "cerrada" ? "CERRADA" : valvula.estado === "abierta" ? "ABIERTA" : "SIN COMPROBAR"}
       </text>
       <text className="mm-sub" x={100} y={149}>
         {valvula.detalle}

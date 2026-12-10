@@ -9,6 +9,7 @@ import { decimal, decimalesDe, duracion, hace, limite, porcentaje } from "../com
 import { DB1, T } from "../compartido/topics";
 import { useEscenario } from "../compartido/useEscenario";
 import { useConexion, useLectura } from "../compartido/useLectura";
+import { valorCercano } from "../compartido/series";
 import { payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
 import { useServices } from "../arquitectura";
 import { usePlant } from "../planta";
@@ -47,7 +48,8 @@ export function HomePage() {
   const bomba = useLectura(T.p104Run, "plc");
   const valvula = payloadOf(live.get(T.xv104));
   const pose = payloadOf(live.get(T.pose));
-  const ultimaFoto = [...live.inspections].reverse().find((e) => payloadOf(e).poi === "PI-104");
+  const retenidas = [...live.topics.values()].filter((e) => e.topic.endsWith("/inspeccion"));
+  const ultimaFoto = [...live.inspections, ...retenidas].reverse().find((e) => payloadOf(e).poi === "PI-104");
   const inspeccion = payloadOf(ultimaFoto);
 
   const medida = (l: { valor: number | null | undefined; edadS: number | undefined; estado: Medida["estado"] }, unidad: string, origen: "plc" | "foto"): Medida => ({
@@ -65,7 +67,9 @@ export function HomePage() {
   const pasosConHora = (historia?.pasos ?? []).flatMap((p) => (p.t !== undefined ? [{ n: p.n, t: p.t }] : []));
   const siguiente = ciclo && !ciclo.enCurso ? `La siguiente empieza ${ciclo.siguienteEn <= 0 ? "ahora" : `en ${duracion(ciclo.siguienteEn)}`}.` : "";
 
-  const fotoPlc = typeof pt.valor === "number" ? pt.valor : undefined;
+  // El PLC se compara en el momento de la foto, no con el valor de ahora.
+  const tFoto = stamp(ultimaFoto);
+  const fotoPlc = tFoto === undefined ? undefined : valorCercano(plc, tFoto, 5);
   const fotoValor = typeof inspeccion.value === "number" ? inspeccion.value : undefined;
   const coinciden = fotoPlc !== undefined && fotoValor !== undefined && Math.abs(fotoPlc - fotoValor) <= TOLERANCIA_BAR;
 
@@ -146,7 +150,7 @@ export function HomePage() {
             <div className="tarjeta-cab">
               <h3>Válvula XV-104</h3>
             </div>
-            <p className="lead">{estadoValvula === "cerrada" ? "Cerrada" : estadoValvula === "abierta" ? "Abierta" : "Sin comprobar"}</p>
+            <p className="lead">{yendo ? "Orden de cerrar" : estadoValvula === "cerrada" ? "Cerrada" : estadoValvula === "abierta" ? "Abierta" : "Sin comprobar"}</p>
             <p className="meta">{yendo ? "El robot va a cerrarla." : "Comprobada por el robot."}</p>
           </div>
         </div>
@@ -158,19 +162,25 @@ export function HomePage() {
                 Ver la lectura en Visión
               </a>
             </div>
-            <Photo entry={ultimaFoto} />
-            <div className="lectura">
-              <b>{fotoValor === undefined ? "—" : decimal(fotoValor, 1)}</b>
-              <span className="meta">
-                bar · confianza {porcentaje(inspeccion.confidence)}
-              </span>
-            </div>
-            {fotoValor !== undefined && fotoPlc !== undefined && (
-              <p className="coinciden">
-                {pi.estado === "caducada"
-                  ? `Foto de ${pi.edadS === undefined ? "hace tiempo" : hace(pi.edadS)}: ya no vale para comparar.`
-                  : `El PLC marcaba ${decimal(fotoPlc, 2)} bar. ${coinciden ? "Coinciden." : "No coinciden."}`}
-              </p>
+            {ultimaFoto ? (
+              <>
+              <Photo entry={ultimaFoto} />
+              <div className="lectura">
+                <b>{fotoValor === undefined ? "—" : decimal(fotoValor, 1)}</b>
+                <span className="meta">
+                  bar · confianza {porcentaje(inspeccion.confidence)}
+                </span>
+              </div>
+              {fotoValor !== undefined && fotoPlc !== undefined && (
+                <p className="coinciden">
+                  {pi.estado === "caducada"
+                    ? `Foto de ${pi.edadS === undefined ? "hace tiempo" : hace(pi.edadS)}: ya no vale para comparar.`
+                    : `El PLC marcaba ${decimal(fotoPlc, 2)} bar. ${coinciden ? "Coinciden." : "No coinciden."}`}
+                </p>
+              )}
+              </>
+            ) : (
+              <p className="suave">Todavía no hay foto del PI-104. El robot pasa por él en cada ronda.</p>
             )}
           </div>
           <AlarmasActivas sinConexion={sinConexion} />
