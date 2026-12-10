@@ -108,11 +108,20 @@ src/plant_console/
   live.py        UNS → last value per topic, trends, event log, listeners
   app.py         HTTP + WebSocket API, rules and checks through the UNS, serves the web app
   services.py    container health, checked from the console's own networks
-web/src/
-  live.ts        the WebSocket store
-  components/    PlantMap (SVG in metres), Chart, Photo, cards
-  pages/         Planta, PLC, Visión, Reglas, UNS, MQTT, Histórico, Arquitectura, Ciberseguridad
+web/src/                      one folder per domain, each with its page, API calls, hooks and pure logic
+  app/           startup, routes, header, alarm band, mobile tabs, architecture test
+  compartido/    what two or more domains use: tokens and base styles, number format,
+                 data age, HTTP client and WebSocket store, shared pieces
+  historia/      home page: the overpressure in five steps
+  planta/ robot/ vision/ reglas/ plc/ uns/ mqtt/ historico/ arquitectura/ seguridad/
 ```
+
+Web tests use Node's own runner, no extra dependency: `cd web && node --test "src/**/*.test.ts"`.
+
+## Fonts
+
+Inter (SIL Open Font License 1.1, `web/public/fonts/OFL.txt`) is served by the console itself from `/fonts/`, so the page loads nothing from a CDN.
+
 
 ## License
 
