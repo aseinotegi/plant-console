@@ -1,5 +1,6 @@
 import base64
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -309,3 +310,19 @@ def test_one_visitor_cannot_take_all_the_sockets():
 def test_the_default_socket_share_leaves_room_for_a_shared_address():
     assert Settings({"SHOWROOM": "true"}).sockets_per_visitor == 20
     assert Settings({}).sockets_per_visitor == 0
+
+
+def test_inter_is_served_by_the_console_and_the_policy_allows_only_its_own_fonts(tmp_path):
+    """The type comes from the console itself (no CDN) and the policy does not open fonts to anyone else."""
+    fonts = Path(__file__).resolve().parents[1] / "web" / "public" / "fonts"
+    assert (fonts / "OFL.txt").read_text().startswith("Inter"), "la licencia OFL va con la fuente"
+    (tmp_path / "fonts").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html>")
+    (tmp_path / "fonts" / "inter-latin.woff2").write_bytes((fonts / "inter-latin.woff2").read_bytes())
+    app, _, _ = open_showroom(WEB_DIR=str(tmp_path))
+    with TestClient(app) as client:
+        font = client.get("/fonts/inter-latin.woff2")
+        assert font.status_code == 200 and font.content[:4] == b"wOF2"
+        csp = font.headers["Content-Security-Policy"]
+    font_src = next(part for part in csp.split("; ") if part.startswith("font-src"))
+    assert "http" not in font_src and "*" not in font_src

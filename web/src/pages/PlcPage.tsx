@@ -89,10 +89,10 @@ export function PlcPage() {
         {scenario ? (
           <>
             <Chart
-              series={[{ points: scenario.perfil, color: "var(--soft)", label: "presión de entrada, bar" }]}
+              series={[{ points: scenario.perfil, color: "var(--ink2)", label: "presión de entrada, bar" }]}
               x={[0, scenario.ciclo_s]}
               y={[3.5, 9]}
-              lines={[{ y: HIGH_BAR, label: "6,0", color: "var(--bad)" }]}
+              lines={[{ y: HIGH_BAR, label: "6,0", color: "var(--alarm)" }]}
               cursor={scenario.fase_s}
               xLabel={(t) => `${Math.round(t)} s`}
               height={170}
@@ -108,25 +108,25 @@ export function PlcPage() {
         <Card title="Presión, línea 104">
           {chart(
             [
-              { points: trend(T.pt104), color: "var(--accent)", label: "PT-104, PLC" },
-              { points: trend(T.pi104), color: "var(--alarm)", label: "PI-104, visión", dots: true },
+              { points: trend(T.pt104), color: "var(--ink1)", label: "PT-104, PLC" },
+              { points: trend(T.pi104), color: "var(--ink1)", label: "PI-104, visión", dots: true },
             ],
             [3.5, 9],
             [
-              { y: HIGH_BAR, label: "dispara 6,0", color: "var(--bad)" },
-              { y: CLEAR_BAR, label: "rearma 5,5", color: "var(--soft)" },
+              { y: HIGH_BAR, label: "dispara 6,0", color: "var(--alarm)" },
+              { y: CLEAR_BAR, label: "rearma 5,5", color: "var(--ink2)" },
             ],
           )}
         </Card>
-        <Card title="Caudal FT-104, m³/h">{chart([{ points: trend(T.ft104), color: "var(--accent)", label: "caudal" }], [0, 60])}</Card>
+        <Card title="Caudal FT-104, m³/h">{chart([{ points: trend(T.ft104), color: "var(--ink1)", label: "caudal" }], [0, 60])}</Card>
         <Card title="Nivel T-101, %">
-          {chart([{ points: trend(T.lt101), color: "var(--accent)", label: "nivel" }], [0, 100], [
-            { y: 90, label: "alarma 90", color: "var(--bad)" },
-            { y: 70, label: "arranca P-104", color: "var(--soft)" },
-            { y: 35, label: "para P-104", color: "var(--soft)" },
+          {chart([{ points: trend(T.lt101), color: "var(--ink1)", label: "nivel" }], [0, 100], [
+            { y: 90, label: "alarma 90", color: "var(--alarm)" },
+            { y: 70, label: "arranca P-104", color: "var(--ink2)" },
+            { y: 35, label: "para P-104", color: "var(--ink2)" },
           ])}
         </Card>
-        <Card title="Motor P-104, A">{chart([{ points: trend(T.p104Current), color: "var(--accent)", label: "corriente" }], [0, 120])}</Card>
+        <Card title="Motor P-104, A">{chart([{ points: trend(T.p104Current), color: "var(--ink1)", label: "corriente" }], [0, 120])}</Card>
       </div>
     </div>
   );
