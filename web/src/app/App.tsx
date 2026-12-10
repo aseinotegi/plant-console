@@ -12,7 +12,6 @@ import { VisionPage } from "../vision";
 import { useLive } from "../compartido/vivo";
 import { BandaEstado } from "./BandaEstado";
 import { Cabecera } from "./Cabecera";
-import { Pie } from "./Pie";
 import { TabsMovil } from "./TabsMovil";
 import { Tour, useTour } from "./Tour";
 
@@ -56,7 +55,6 @@ export function App() {
       <main className="pagina">
         <Pagina />
       </main>
-      <Pie />
       <TabsMovil actual={actual} />
       <Tour {...tour} />
     </>

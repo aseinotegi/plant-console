@@ -92,3 +92,19 @@ test("ningún color suelto en los componentes: salen de las fichas de estilo", (
   const sueltos = produccion.filter((f) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(leer(f).replace(/\/\/.*$/gm, "")));
   assert.deepEqual(sueltos.map(rel), []);
 });
+
+test("no hay pie de página y los créditos de las fotos siguen junto a ellas", () => {
+  assert.equal(existsSync(join(SRC, "app/Pie.tsx")), false);
+  assert.ok(!produccion.some((f) => /<footer\b/.test(leer(f))), "ninguna página lleva <footer>");
+  assert.ok(!leer(join(SRC, "compartido/estilos/base.css")).includes(".pie"), "sin CSS del pie");
+  assert.match(leer(join(SRC, "app/Cabecera.tsx")), /Planta simulada/);
+  // Cada vista que pinta una foto de archivo muestra autor y licencia al lado.
+  for (const f of ["vision/Photo.tsx", "vision/VisionPage.tsx"]) {
+    const t = leer(join(SRC, f));
+    assert.match(t, /\.autor\b/, `${f} muestra el autor`);
+    assert.match(t, /\.licencia\b/, `${f} muestra la licencia`);
+  }
+  // Toda foto de archivo sale de Photo o de VisionPage.
+  const conFoto = produccion.filter((f) => /<Photo\b|<InspectionImage\b/.test(leer(f))).map(rel).sort();
+  assert.deepEqual(conFoto, ["historia/HomePage.tsx", "planta/RobotPage.tsx", "vision/TuFoto.tsx", "vision/VisionPage.tsx"]);
+});
