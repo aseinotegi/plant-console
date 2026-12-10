@@ -104,6 +104,14 @@ test("no hay pie de página y los créditos de las fotos siguen junto a ellas", 
     assert.match(t, /\.autor\b/, `${f} muestra el autor`);
     assert.match(t, /\.licencia\b/, `${f} muestra la licencia`);
   }
+  // Cualquier sitio que pida una foto del catálogo (<img>, backgroundImage…) es de Photo, de
+  // VisionPage (la grande y las miniaturas) o de TuFoto (la del visitante), y lleva su crédito.
+  const pidenFoto = produccion.filter((f) => /\/api\/fotos\//.test(leer(f))).map(rel).sort();
+  assert.deepEqual(pidenFoto, ["compartido/vivo.ts", "vision/VisionPage.tsx"]); // vivo.ts solo guarda las URL
+  const mini = leer(join(SRC, "vision/VisionPage.tsx")).match(/<button key=\{f\} className="caso"[\s\S]*?<\/button>/)?.[0] ?? "";
+  assert.match(mini, /api\/fotos\//, "las miniaturas están en el botón .caso");
+  assert.match(mini, /\{c\.autor\}/, "cada miniatura lleva su autor");
+  assert.match(mini, /\{c\.licencia\}/, "cada miniatura lleva su licencia");
   // Toda foto de archivo sale de Photo o de VisionPage.
   const conFoto = produccion.filter((f) => /<Photo\b|<InspectionImage\b/.test(leer(f))).map(rel).sort();
   assert.deepEqual(conFoto, ["historia/HomePage.tsx", "planta/RobotPage.tsx", "vision/TuFoto.tsx", "vision/VisionPage.tsx"]);

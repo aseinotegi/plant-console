@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { type Lectura, resumir } from "./sesion.ts";
-import { compararConPlc, leeGemini, lecturaCorta, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
+import { compararConPlc, leeGemini, lecturaCorta, origenDeFoto, rotuloDeEstado, rotuloDePerfil } from "./rotulos.ts";
 
 const l = (poi: string, valida: boolean, acierto: boolean | null, error: number | null, confianza: number | null): Lectura => ({ poi, valida, acierto, error, confianza });
 
@@ -60,4 +60,10 @@ test("la frase de Gemini sigue al proveedor de los ensayos, no al de la ronda", 
   assert.equal(leeGemini({ provider: "gemini" }), true);
   assert.equal(leeGemini({ provider: "replay" }), false);
   assert.equal(leeGemini({}), false);
+});
+
+test("una foto sin crédito conocido no se pinta ni se dice generada", () => {
+  assert.equal(origenDeFoto(undefined), "sin-credito");
+  assert.equal(origenDeFoto({ licencia: "CC BY 2.0" }), "archivo");
+  assert.equal(origenDeFoto({ licencia: "MIT" }), "generada");
 });
