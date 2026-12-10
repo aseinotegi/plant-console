@@ -1,4 +1,4 @@
-import { useLive } from "../live";
+import { useLive } from "../hooks/useLive";
 
 /** Grafana, with the history from TimescaleDB, inside the console. */
 export function HistoryPage() {

@@ -2,11 +2,12 @@
 // session analytics. Repeated robot inspections are not a reproducible model evaluation.
 
 import { type ChangeEvent, useState } from "react";
+import { postEnsayo } from "../api/client";
 import { Badge, Card } from "../components/bits";
 import { InspectionImage } from "../components/InspectionImage";
 import { Photo } from "../components/Photo";
 import { clock, dec, qualityLabel, qualityTone, reasonLabel, show } from "../format";
-import { type Entry, payloadOf, useLive } from "../live";
+import { type Entry, payloadOf, useLive } from "../hooks/useLive";
 import { T } from "../topics";
 
 interface PoiConfig {
@@ -97,12 +98,8 @@ function downloadJson(entry: Entry, file: string) {
 }
 
 async function sendTrial(body: Record<string, unknown>): Promise<Entry> {
-  const response = await fetch("/api/vision/ensayos", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const result = await response.json();
+  const response = await postEnsayo(body);
+  const result = response.body;
   if (!response.ok) throw new Error(String(result.detail ?? `HTTP ${response.status}`));
   if (!result.result || typeof result.result !== "object") throw new Error("Respuesta de ensayo incompleta");
   return { topic: `${TRIAL_TOPIC}/resultado`, payload: result.result, retained: false, t: Date.now() / 1000 };

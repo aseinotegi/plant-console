@@ -1,5 +1,5 @@
 import { show } from "../format";
-import { type Entry, payloadOf, useLive } from "../live";
+import { type Entry, payloadOf, useLive } from "../hooks/useLive";
 import { coordinates, OtherBoxes, others } from "./InspectionImage";
 
 /** The photo behind an inspection, with its author and licence. */

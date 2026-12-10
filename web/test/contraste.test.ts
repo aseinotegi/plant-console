@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
-const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
+const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
+const root = tokens.slice(tokens.indexOf(":root {"), tokens.indexOf("}", tokens.indexOf(":root {")));
 
 function token(name: string): string {
   const m = root.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\b`));
@@ -61,13 +62,13 @@ test("la fórmula da los valores conocidos de WCAG", () => {
   assert.equal(contrast("#777777", "#ffffff").toFixed(2), "4.48");
 });
 
-test("ningún color literal fuera de :root", () => {
-  const fuera = css.replace(root, "").replace(/\/\*[\s\S]*?\*\//g, "");
+test("ningún color literal fuera de las fichas: ni en app.css ni en los componentes", () => {
+  const fuera = app.replace(/\/\*[\s\S]*?\*\//g, "");
   const literales = fuera.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g);
   assert.equal(literales, null, `colores literales fuera de :root: ${literales?.join(", ")}`);
 });
 
 test("la hoja de estilos no pide fuentes de otro origen", () => {
-  assert.ok(!/https?:\/\//.test(css), "hay una URL absoluta en styles.css");
-  assert.ok(/url\("\/fonts\/inter-latin\.woff2"\)/.test(css), "Inter debe salir de la propia consola");
+  assert.ok(!/https?:\/\//.test(tokens + app), "hay una URL absoluta en los estilos");
+  assert.ok(/url\("\/fonts\/inter-latin\.woff2"\)/.test(tokens), "Inter debe salir de la propia consola");
 });

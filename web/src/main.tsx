@@ -1,8 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { live } from "./live";
-import "./styles.css";
+import { live } from "./hooks/useLive";
+import "./styles/tokens.css";
+import "./styles/app.css";
 
 live.start();
 

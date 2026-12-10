@@ -6,10 +6,11 @@ import { Badge, Card } from "../components/bits";
 import { DisturbanceButton } from "../components/Disturbance";
 import { PlantMap } from "../components/PlantMap";
 import { dec, show } from "../format";
-import { payloadOf, useLive } from "../live";
-import { usePlant } from "../plant";
+import { payloadOf, useLive } from "../hooks/useLive";
+import { usePlant } from "../hooks/usePlant";
 import { T } from "../topics";
-import { ArchDiagram, type Mode, ModeToggle, useServices } from "./ArchitecturePage";
+import { useServices } from "../hooks/useServicios";
+import { ArchDiagram, type Mode, ModeToggle } from "./ArchitecturePage";
 
 export function HomePage() {
   const live = useLive();

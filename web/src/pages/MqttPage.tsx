@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Card } from "../components/bits";
-import { type Entry, payloadOf, useLive } from "../live";
+import { type Entry, payloadOf, useLive } from "../hooks/useLive";
 
 const FAST = /\/(posicion|escenario)$|pt-104\/presion$|ft-104|tt-104|lt-101\/nivel$|p-104\/corriente$/;
 

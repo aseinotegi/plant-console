@@ -1,8 +1,8 @@
 // The robot's round, in a corner of the map: the stop it has done, the one it is
 // heading to and the one after, sliding a place each time it gets somewhere.
 
-import { payloadOf, useLive } from "../live";
-import type { Plant, Point } from "../plant";
+import { payloadOf, useLive } from "../hooks/useLive";
+import type { Plant, Point } from "../api/tipos";
 import { T } from "../topics";
 
 const HALF = 4; // stops placed on each side, for the slide; only one each side is seen

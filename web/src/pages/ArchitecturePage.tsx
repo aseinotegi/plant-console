@@ -1,23 +1,12 @@
 // The containers of the demo as the console sees them from its own networks, and how
 // they are wired: networks as zones, the broker in the middle.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import type { Service } from "../api/tipos";
+import { useServices } from "../hooks/useServicios";
 import { Badge } from "../components/bits";
 import { dec } from "../format";
-import { useLive } from "../live";
-
-export interface Service {
-  nombre: string;
-  imagen: string;
-  redes: string[];
-  puertos: string[];
-  ips: string[];
-  visible: boolean;
-  tcp_ms: number | null;
-  tcp: string | null;
-  senal: { topic: string; valor: unknown; edad_s: number; ok: boolean } | null;
-  estado: "ok" | "degradado" | "caido" | "sin-datos";
-}
+import { useLive } from "../hooks/useLive";
 
 const STATE: Record<Service["estado"], { label: string; tone: "ok" | "warn" | "bad" | "idle" }> = {
   ok: { label: "Healthy", tone: "ok" },
@@ -88,28 +77,6 @@ const FLOWS: Record<Exclude<Mode, "todo">, [string, string][]> = {
     ["rules", "broker"], ["firewall", "robot"], ["robot", "world"],
   ],
 };
-
-export function useServices(): Service[] {
-  const [s, setS] = useState<Service[]>([]);
-  useEffect(() => {
-    let alive = true;
-    const tick = async () => {
-      try {
-        const r = await fetch("/api/servicios");
-        if (r.ok && alive) setS((await r.json()).servicios);
-      } catch {
-        /* next tick */
-      }
-    };
-    tick();
-    const id = setInterval(tick, 4000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-  return s;
-}
 
 export function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   return (

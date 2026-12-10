@@ -3,9 +3,10 @@
 // The engine is the only judge: the console sends the whole set and shows its answer.
 
 import { useState } from "react";
+import { putReglas } from "../api/client";
 import { Badge, Card } from "../components/bits";
 import { dec, show, topicLabel } from "../format";
-import { type Entry, payloadOf, useLive } from "../live";
+import { type Entry, payloadOf, useLive } from "../hooks/useLive";
 import { SITE, T } from "../topics";
 
 type Compare = "above" | "below" | "equals" | "not_equals";
@@ -97,8 +98,8 @@ export function RulesPage() {
     setBusy(true);
     setResult(null);
     try {
-      const r = await fetch("/api/reglas", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rules: next }) });
-      const body = await r.json();
+      const r = await putReglas(next);
+      const body = r.body;
       if (r.ok) {
         setResult({ tone: "ok", text: `${done}. El motor de reglas las ha validado y ya las aplica (${body.detail}).` });
         setEditing(null);

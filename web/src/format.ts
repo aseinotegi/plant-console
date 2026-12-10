@@ -1,5 +1,5 @@
-import type { Entry, Payload } from "./live";
-import { payloadOf } from "./live";
+import type { Entry, Payload } from "./hooks/useLive";
+import { payloadOf } from "./hooks/useLive";
 import { decimal, hace, hora } from "./lib/numeros";
 import { T } from "./topics";
 

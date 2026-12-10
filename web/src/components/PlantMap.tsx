@@ -6,8 +6,8 @@
 import { useRef } from "react";
 import { RouteBar, wayTo } from "./RouteBar";
 import { dec } from "../format";
-import { type Entry, payloadOf, useLive } from "../live";
-import type { Device, Plant, Point, Zone } from "../plant";
+import { type Entry, payloadOf, useLive } from "../hooks/useLive";
+import type { Device, Plant, Point, Zone } from "../api/tipos";
 import { HIGH_BAR, T } from "../topics";
 
 interface Props {

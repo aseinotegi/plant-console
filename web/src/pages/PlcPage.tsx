@@ -1,19 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Badge, Card, Row } from "../components/bits";
 import { Chart, type Series } from "../components/Chart";
 import { DisturbanceButton } from "../components/Disturbance";
 import { ago, dec, show } from "../format";
-import { live as store, payloadOf, stamp, summary, useLive, useNow } from "../live";
+import { live as store, payloadOf, stamp, summary, useLive, useNow } from "../hooks/useLive";
 import { CLEAR_BAR, DB1, HIGH_BAR, T } from "../topics";
-import { useServices, Zone } from "./ArchitecturePage";
-
-interface Scenario {
-  fase_s: number;
-  ciclo_s: number;
-  perturbacion_s: number;
-  valvula_cerrada: boolean;
-  perfil: [number, number][];
-}
+import { Zone } from "./ArchitecturePage";
+import { useServices } from "../hooks/useServicios";
+import { useEscenario } from "../hooks/useEscenario";
 
 const WINDOW_S = 300;
 const TRENDS = [T.pt104, T.pi104, T.ft104, T.tt104, T.lt101, T.p104Current];
@@ -21,7 +15,7 @@ const TRENDS = [T.pt104, T.pi104, T.ft104, T.tt104, T.lt101, T.p104Current];
 export function PlcPage() {
   const live = useLive();
   const now = useNow();
-  const scenario = useScenario();
+  const scenario = useEscenario();
   useEffect(() => {
     for (const t of TRENDS) store.backfill(t);
   }, []);
@@ -133,28 +127,6 @@ export function PlcPage() {
 }
 
 const relative = (points: [number, number][], now: number): [number, number][] => points.map(([t, v]) => [t - now, v]);
-
-function useScenario(): Scenario | null {
-  const [s, setS] = useState<Scenario | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const tick = async () => {
-      try {
-        const r = await fetch("/api/escenario");
-        if (r.ok && alive) setS(await r.json());
-      } catch {
-        /* the simulator may be restarting */
-      }
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-  return s;
-}
 
 /** Where the PLC sits and how its data reaches the broker, drawn like the architecture page. */
 function PlcPath() {

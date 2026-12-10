@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Badge, Card } from "../components/bits";
 import { ago, clock, qualityLabel, qualityTone } from "../format";
-import { type Entry, payloadOf, stamp, summary, useLive, useNow } from "../live";
+import { type Entry, payloadOf, stamp, summary, useLive, useNow } from "../hooks/useLive";
 import { SITE } from "../topics";
 
 interface Node {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dot } from "./components/bits";
 import { Tour, useTour } from "./components/Tour";
-import { useLive } from "./live";
+import { useLive } from "./hooks/useLive";
 import { ArchitecturePage } from "./pages/ArchitecturePage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { HomePage } from "./pages/HomePage";

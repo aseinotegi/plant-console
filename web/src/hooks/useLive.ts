@@ -3,25 +3,11 @@
 // useLive(); updates are batched to one render per animation frame.
 
 import { useSyncExternalStore } from "react";
-import { decimal } from "./lib/numeros";
+import { abrirSocket, getCreditos, getEstado, getHistoria } from "../api/client";
+import type { Entry, Estado, Payload, PhotoCredit } from "../api/tipos";
+import { decimal } from "../lib/numeros";
 
-export type Payload = { value?: unknown; [key: string]: unknown };
-
-export interface PhotoCredit {
-  autor: string;
-  licencia: string;
-  fuente: string;
-  poi: string;
-  valor: string;
-  condicion: string;
-}
-
-export interface Entry {
-  topic: string;
-  payload: Payload | string;
-  retained: boolean;
-  t: number; // seconds, console clock
-}
+export type { Entry, Payload, PhotoCredit };
 
 const MAX_EVENTS = 400;
 const MAX_RAW = 600; // the MQTT terminal
@@ -80,6 +66,8 @@ class LiveStore {
   inspections: Entry[] = []; // every inspection since the console started, for the analytics
   trail: [number, number][] = []; // the robot's last positions
   socket = false;
+  lastMessage: number | undefined; // when the last websocket message arrived (s, browser clock)
+  cutSince: number | undefined; // since when the websocket is down (s), undefined while open
   broker = false;
   grafanaUrl = "";
   showroom = false; // the public demo: read-only rules, no probes
@@ -108,9 +96,7 @@ class LiveStore {
 
   private async loadCredits() {
     try {
-      const r = await fetch("/api/fotos");
-      if (r.ok) this.credits = await r.json();
-      else setTimeout(() => this.loadCredits(), 5000);
+      this.credits = await getCreditos();
     } catch {
       setTimeout(() => this.loadCredits(), 5000);
     }
@@ -118,8 +104,7 @@ class LiveStore {
 
   private async checkBroker() {
     try {
-      const r = await fetch("/api/estado");
-      const body = r.ok ? await r.json() : {};
+      const body = await getEstado().catch(() => ({}) as Partial<Estado>);
       this.broker = body.broker === true;
       this.grafanaUrl = body.grafana_url || `${location.protocol}//${location.hostname}:3000`;
       this.showroom = body.showroom === true;
@@ -132,49 +117,51 @@ class LiveStore {
   }
 
   private open() {
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${location.host}/api/ws`);
-    ws.onopen = () => {
-      this.socket = true;
-      this.changed();
-    };
-    ws.onclose = () => {
-      this.socket = false;
-      this.changed();
-      setTimeout(() => this.open(), 2000);
-    };
-    ws.onmessage = (ev) => {
-      const data = JSON.parse(ev.data);
-      if (data.type === "snapshot") {
-        this.topics = new Map(Object.entries(data.topics as Record<string, Entry>));
-        this.events = data.events as Entry[];
-        this.broker = data.connected === true;
-        for (const e of this.events) this.notePhoto(e);
-        this.inspections = this.events.filter((e) => e.topic.endsWith("/inspeccion"));
-        for (const e of this.topics.values()) {
-          this.notePhoto(e);
-          this.addPoint(e);
+    abrirSocket({
+      alAbrir: () => {
+        this.socket = true;
+        this.cutSince = undefined;
+        this.changed();
+      },
+      alCerrar: () => {
+        this.socket = false;
+        this.cutSince = Date.now() / 1000;
+        this.changed();
+        setTimeout(() => this.open(), 2000);
+      },
+      alMensaje: (data) => {
+        this.lastMessage = Date.now() / 1000;
+        if (data.type === "snapshot") {
+          this.topics = new Map(Object.entries(data.topics));
+          this.events = data.events;
+          this.broker = data.connected === true;
+          for (const e of this.events) this.notePhoto(e);
+          this.inspections = this.events.filter((e) => e.topic.endsWith("/inspeccion"));
+          for (const e of this.topics.values()) {
+            this.notePhoto(e);
+            this.addPoint(e);
+          }
+        } else {
+          const entry: Entry = { topic: data.topic, payload: data.payload, retained: data.retained, t: data.t };
+          this.topics.set(entry.topic, entry);
+          this.raw.push(entry);
+          if (this.raw.length > MAX_RAW) this.raw.splice(0, this.raw.length - MAX_RAW);
+          if (entry.topic.endsWith("/posicion")) this.addTrail(entry);
+          this.addPoint(entry);
+          this.notePhoto(entry);
+          if (data.event && entry.topic.endsWith("/inspeccion")) {
+            this.inspections.push(entry);
+            if (this.inspections.length > 2000) this.inspections.shift();
+          }
+          if (data.event) {
+            this.events.push(entry);
+            if (this.events.length > MAX_EVENTS) this.events.splice(0, this.events.length - MAX_EVENTS);
+          }
+          this.count++;
         }
-      } else {
-        const entry: Entry = { topic: data.topic, payload: data.payload, retained: data.retained, t: data.t };
-        this.topics.set(entry.topic, entry);
-        this.raw.push(entry);
-        if (this.raw.length > MAX_RAW) this.raw.splice(0, this.raw.length - MAX_RAW);
-        if (entry.topic.endsWith("/posicion")) this.addTrail(entry);
-        this.addPoint(entry);
-        this.notePhoto(entry);
-        if (data.event && entry.topic.endsWith("/inspeccion")) {
-          this.inspections.push(entry);
-          if (this.inspections.length > 2000) this.inspections.shift();
-        }
-        if (data.event) {
-          this.events.push(entry);
-          if (this.events.length > MAX_EVENTS) this.events.splice(0, this.events.length - MAX_EVENTS);
-        }
-        this.count++;
-      }
-      this.changed();
-    };
+        this.changed();
+      },
+    });
   }
 
   private addTrail(entry: Entry) {
@@ -210,9 +197,8 @@ class LiveStore {
   async backfill(topic: string) {
     if (this.backfilled.has(topic)) return;
     this.backfilled.add(topic);
-    const r = await fetch(`/api/historia?topic=${encodeURIComponent(topic)}&s=${TREND_S}`);
-    if (!r.ok) return;
-    const points = (await r.json()).points as [number, number][];
+    const points = await getHistoria(topic, TREND_S).catch(() => null);
+    if (!points) return;
     const series = this.trends.get(topic) ?? [];
     const first = series.length ? series[0][0] : Infinity;
     this.trends.set(topic, [...points.filter((p) => p[0] < first), ...series]);

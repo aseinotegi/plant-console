@@ -4,8 +4,9 @@ import { DisturbanceButton } from "../components/Disturbance";
 import { PlantMap } from "../components/PlantMap";
 import { Photo } from "../components/Photo";
 import { ROBOT_STATE, ago, clock, dec, describe, qualityLabel, qualityTone, reasonLabel, show } from "../format";
-import { type Entry, payloadOf, stamp, useLive, useNow } from "../live";
-import { type Device, type Plant, usePlant } from "../plant";
+import { type Entry, payloadOf, stamp, useLive, useNow } from "../hooks/useLive";
+import type { Device, Plant } from "../api/tipos";
+import { usePlant } from "../hooks/usePlant";
 import { T } from "../topics";
 
 export function RobotPage() {

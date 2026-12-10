@@ -1,0 +1,53 @@
+/*
+ * La consola de planta, con las fichas de diseño de la propuesta B (azul noche).
+ *   gris      lo normal: texto y valores en --ink1, sin color de «va bien»
+ *   cian      lo que se pulsa: enlaces, botón principal, foco, pestaña activa
+ *   ámbar     un aviso: algo que mirar, sin orden automática
+ *   rojo      una alarma
+ * Todos los colores salen de este bloque; el resto del archivo solo usa las fichas.
+ * Las parejas de texto y fondo se comprueban en web/test/contraste.test.ts.
+ */
+:root {
+  --bg0: #0b1119;      /* fondo de página */
+  --bg1: #121a25;      /* superficie (tarjeta) */
+  --bg2: #1a2431;      /* superficie realzada */
+  --inset: #070c13;    /* hueco: pista, código */
+  --line1: #2a3545;    /* separador */
+  --line2: #6b7a8f;    /* borde de control */
+  --ink1: #e8edf3;     /* texto y valores */
+  --ink2: #a9b4c3;     /* texto secundario */
+  --ink3: #8a97a8;     /* metadatos */
+  --accent: #22d3ee;   /* lo que se pulsa (el cian de andersein.com) */
+  --onaccent: #0b1119; /* texto sobre el botón principal */
+  --alarm: #ff6b5f;
+  --alarmbg: #3a1719;
+  --onalarm: #1d0503;
+  --warn: #f0b429;
+  --warnbg: #33290f;
+  --onwarn: #1f1600;
+  --nodata: #8a97a8;   /* sin dato o caducado */
+  --photo-bg: #000;    /* el fondo de las fotos, que no es de la interfaz */
+  --map-water: #4c7da8;
+  --map-n2: #8a97a8;
+  --map-walk: #6b7a8f;
+  --box-line: #fff;    /* recuadro sobre la foto: blanco con filete negro, sin color de estado */
+  --box-ink: #111;
+  --box-edge: rgba(0, 0, 0, 0.75);
+  --sombra: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r1: 4px; --r2: 8px;
+  --t-meta: 12px; --t-body: 14px; --t-lead: 16px; --t-h2: 20px; --t-h1: 28px; --t-hero: 44px;
+
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

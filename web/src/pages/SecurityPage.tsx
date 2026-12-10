@@ -2,6 +2,7 @@
 // checks that try what must fail, live, against the real broker and rules engine.
 
 import { useState } from "react";
+import { postComprobacion } from "../api/client";
 import { Badge, Card } from "../components/bits";
 
 interface Control {
@@ -130,8 +131,7 @@ function LiveCheck({ id, title, what }: { id: string; title: string; what: strin
     setBusy(true);
     setState(null);
     try {
-      const r = await fetch(`/api/ciber/${id}`, { method: "POST" });
-      const body = await r.json();
+      const { body } = await postComprobacion(id);
       setState({ ok: body.ok === true, text: body.detalle ?? "sin detalle" });
     } catch {
       setState({ ok: false, text: "La consola no responde." });

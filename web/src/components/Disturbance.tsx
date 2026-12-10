@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { postPerturbacion } from "../api/client";
 
 /** Demo only: starts the pressure surge now instead of waiting for the next one. */
 export function DisturbanceButton() {
@@ -7,8 +8,8 @@ export function DisturbanceButton() {
   const run = async () => {
     setBusy(true);
     try {
-      const r = await fetch("/api/escenario/perturbacion", { method: "POST" });
-      const body = await r.json().catch(() => ({}));
+      const r = await postPerturbacion();
+      const body = r.body;
       setNote(
         r.ok
           ? "Perturbación lanzada: la presión empieza a subir"

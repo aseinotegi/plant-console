@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { qualityLabel, show } from "../format";
-import { type Entry, payloadOf } from "../live";
+import { type Entry, payloadOf } from "../hooks/useLive";
 
 export function coordinates(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length !== 4) return null;
