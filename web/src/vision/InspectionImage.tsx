@@ -34,7 +34,7 @@ export function InspectionImage({ entry, file, url }: { entry: Entry | undefined
   const [zoom, setZoom] = useState(1);
   const p = payloadOf(entry);
   const box = coordinates(p.bbox_2d);
-  const reading = lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined);
+  const reading = lecturaCorta(p.value, typeof p.unit === "string" ? p.unit : undefined, p);
 
   return (
     <figure className="inspection-image">

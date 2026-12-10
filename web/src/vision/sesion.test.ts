@@ -68,3 +68,13 @@ test("la frase de Gemini sigue al proveedor de los ensayos, no al de la ronda", 
   assert.equal(leeGemini({ provider: "replay" }), false);
   assert.equal(leeGemini({}), false);
 });
+
+test("«No legible» solo si el inspector terminó; si falló o la foto caducó, otro texto", () => {
+  const legible = { quality: "uncertain", status_reason: "no_legible" };
+  assert.equal(lecturaCorta(null, undefined, legible), "No legible");
+  assert.equal(lecturaCorta(null), "No legible");
+  assert.equal(lecturaCorta(null, undefined, { quality: "error", status_reason: "error_inspeccion" }), "Fallo al leer");
+  assert.equal(lecturaCorta(null, undefined, { quality: "stale", status_reason: "captura_caducada" }), "Foto caducada");
+  assert.equal(lecturaDePunto(true, null, undefined, { quality: "error", status_reason: "error_inspeccion" }), "Fallo al leer");
+  assert.equal(lecturaDePunto(true, 5.3, "bar", { quality: "good" }), "5,3 bar");
+});

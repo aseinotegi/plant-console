@@ -69,7 +69,7 @@ export function VisionPage() {
   const resumenDe = (id: string) => {
     const e = ultima(id);
     const p = payloadOf(e);
-    const valor = !e || p.value === null || p.value === undefined ? lecturaDePunto(!!e, p.value) : typeof p.value === "number" ? cantidad(p.value, typeof p.unit === "string" ? p.unit : pois[id]?.expect?.unit, "foto") : rotuloDeEstado(p.value);
+    const valor = !e || p.value === null || p.value === undefined ? lecturaDePunto(!!e, p.value, undefined, p) : typeof p.value === "number" ? cantidad(p.value, typeof p.unit === "string" ? p.unit : pois[id]?.expect?.unit, "foto") : rotuloDeEstado(p.value);
     const t = stamp(e);
     return { e, p, valor, edad: t === undefined ? "" : hace(ahora - t) };
   };

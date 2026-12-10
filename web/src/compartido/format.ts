@@ -1,6 +1,7 @@
 import type { Entry, Payload } from "./vivo";
 import { payloadOf } from "./vivo";
 import { decimal, hace, hora } from "./numeros";
+import { sinValor } from "./inspeccion";
 import { T } from "./topics";
 
 export function ago(t: number | undefined, now: number): string {
@@ -70,7 +71,7 @@ export function describe(entry: Entry): { text: string; tone: Tone } | null {
   if (topic === T.photo) return { text: `robot-01 fotografía ${show(p.poi)}`, tone: "idle" };
   if (topic.includes("/ultima-foto/")) return null; // the same photo, kept for latecomers
   if (topic.endsWith("/inspeccion")) {
-    const value = v === null || v === undefined ? "no legible" : `${show(v)}${p.unit ? ` ${p.unit}` : ""}`;
+    const value = v === null || v === undefined ? sinValor(p).toLowerCase() : `${show(v)}${p.unit ? ` ${p.unit}` : ""}`;
     const conf = typeof p.confidence === "number" ? `, ${Math.round(p.confidence * 100)} %` : "";
     return {
       text: `Visión ${show(p.poi)}: ${value}, ${reasonLabel(p.status_reason)} (${qualityLabel(p.quality)}${conf})`,

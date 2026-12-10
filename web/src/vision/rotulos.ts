@@ -1,6 +1,8 @@
 // Textos de la página de visión que salen de datos: nombres de estado, perfiles y comparación foto-PLC.
 
+import { sinValor } from "../compartido/inspeccion.ts";
 import { cantidad } from "../compartido/numeros.ts";
+import type { Payload } from "../compartido/tipos.ts";
 
 /** «Fuera_de_soporte» → «Fuera de soporte»; OK y NOK, que dicen los extintores, → «En su sitio» y «Fuera de su sitio». */
 export function rotuloDeEstado(valor: unknown): string {
@@ -33,18 +35,17 @@ export function compararConPlc(foto: number, plc: number, tolerancia: number): C
 }
 
 export const SIN_VISITAR = "Sin visitar";
-export const NO_LEGIBLE = "No legible";
 
-/** La lectura de una foto en una línea: «5,3 bar» (un decimal), «En su sitio» o «No legible» (hay foto, no se lee). */
-export function lecturaCorta(valor: unknown, unidad?: string): string {
-  if (valor === null || valor === undefined) return NO_LEGIBLE;
+/** La lectura de una foto en una línea: «5,3 bar» (un decimal), «En su sitio»; sin valor, por qué (ver `sinValor`). */
+export function lecturaCorta(valor: unknown, unidad?: string, inspeccion: Payload = {}): string {
+  if (valor === null || valor === undefined) return sinValor(inspeccion);
   if (typeof valor === "number") return cantidad(valor, unidad, "foto");
   return rotuloDeEstado(valor);
 }
 
-/** Lo de un punto: «Sin visitar» si el robot aún no ha hecho foto, «No legible» si la hizo y no se lee. */
-export function lecturaDePunto(visitado: boolean, valor: unknown, unidad?: string): string {
-  return visitado ? lecturaCorta(valor, unidad) : SIN_VISITAR;
+/** Lo de un punto: «Sin visitar» si no hay inspección suya; si la hay, su lectura o el motivo de que falte. */
+export function lecturaDePunto(visitado: boolean, valor: unknown, unidad?: string, inspeccion: Payload = {}): string {
+  return visitado ? lecturaCorta(valor, unidad, inspeccion) : SIN_VISITAR;
 }
 
 export interface ConfigDelInspector {
