@@ -1,6 +1,7 @@
 // La portada: la sobrepresión de la línea 104 contada en cinco pasos, con la presión en
 // directo, la foto que lee el modelo, las alarmas activas y las puertas a cada aplicación.
 
+import { GraficaPresion, LeyendaGrafica } from "../compartido/GraficaPresion";
 import { Indicador } from "../compartido/Indicador";
 import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { cicloDe } from "../compartido/ciclo";
@@ -14,7 +15,6 @@ import { usePlant } from "../planta";
 import { Photo } from "../vision";
 import { AlarmasActivas } from "./AlarmasActivas";
 import { EsquemaLinea104, type Medida } from "./EsquemaLinea104";
-import { GraficaPresion, LeyendaGrafica } from "./GraficaPresion";
 import { PasosDeLaHistoria } from "./PasosDeLaHistoria";
 import { useHistoria } from "./useHistoria";
 

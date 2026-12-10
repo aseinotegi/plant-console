@@ -6,7 +6,8 @@
 
 import { decimal, duracion, limite } from "../compartido/numeros.ts";
 
-export type Serie = readonly [number, number][];
+import type { Serie } from "../compartido/tipos.ts";
+export type { Serie };
 
 export interface Cambio {
   t: number;

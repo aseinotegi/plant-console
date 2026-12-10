@@ -57,7 +57,7 @@ export function photoUrl(url: unknown): string | null {
   return name ? `/api/fotos/${name}` : null;
 }
 
-class LiveStore {
+export class LiveStore {
   topics = new Map<string, Entry>();
   events: Entry[] = [];
   trends = new Map<string, [number, number][]>();

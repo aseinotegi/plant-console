@@ -82,3 +82,6 @@ export interface Escenario {
   perfil: [number, number][];
 }
 
+
+/** Una serie de (segundos desde 1970, valor). */
+export type Serie = readonly [number, number][];

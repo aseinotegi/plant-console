@@ -1,7 +1,7 @@
 // La presión de la línea 104 en los últimos 5 minutos: el PLC es una línea, cada foto es un
 // punto con su margen de ±0,2 bar y los pasos de la historia van numerados sobre el tiempo.
 
-import type { Serie } from "./pasos";
+import type { Serie } from "./tipos";
 
 interface Props {
   ahora: number;
@@ -10,14 +10,14 @@ interface Props {
   alarma: number;
   rearme: number;
   /** Los pasos con hora: (número, t). */
-  pasos: { n: number; t: number }[];
+  pasos?: { n: number; t: number }[];
   ancho: number; // 700 o 326: la versión estrecha mantiene el texto a 12 px
 }
 
 const VENTANA_S = 300;
 const MARGEN_FOTO = 0.2;
 
-export function GraficaPresion({ ahora, plc, fotos, alarma, rearme, pasos, ancho }: Props) {
+export function GraficaPresion({ ahora, plc, fotos, alarma, rearme, pasos = [], ancho }: Props) {
   const alto = 250;
   const izq = ancho > 400 ? 40 : 28;
   const der = 10;
