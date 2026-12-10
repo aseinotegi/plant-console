@@ -21,7 +21,7 @@ only: MQTT_HOST, MQTT_PORT, MQTT_USERNAME, MQTT_PASSWORD, SITE, ROBOT_URL,
 GRAFANA_URL, WEB_DIR, STREAM_TOPICS, SERVICES_FILE, MAX_SOCKETS, and for the public demo
 SHOWROOM with its limits (see showroom.py): DISTURB_COOLDOWN_S, DISTURB_PER_VISITOR_HOUR,
 TRIALS_PER_VISITOR_HOUR, TRIALS_PER_HOUR, TRIALS_PER_DAY, TRIALS_AT_ONCE, TRIAL_CACHE_S,
-UPLOADS.
+UPLOADS, UPLOADS_AT_ONCE, MAX_SOCKETS_PER_VISITOR, TRUSTED_PROXIES.
 """
 
 from __future__ import annotations
@@ -45,10 +45,19 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.datastructures import MutableHeaders
 
 from .live import Live, connect
 from .services import check_all, load_services
-from .showroom import Limiter, Memo, security_headers, truthy, visitor
+from .showroom import (
+    DEFAULT_TRUSTED_PROXIES,
+    Limiter,
+    Memo,
+    parse_networks,
+    security_headers,
+    truthy,
+    visitor,
+)
 
 log = logging.getLogger("console")
 
@@ -83,6 +92,9 @@ class Settings:
         self.trial_cache_s = float(env.get("TRIAL_CACHE_S", "21600" if on else "0"))
         self.uploads = truthy(env.get("UPLOADS", "false" if on else "true"))
         self.max_sockets = int(env.get("MAX_SOCKETS", "200"))
+        self.sockets_per_visitor = int(env.get("MAX_SOCKETS_PER_VISITOR", "5" if on else "0"))
+        self.uploads_at_once = int(env.get("UPLOADS_AT_ONCE", "2" if on else "0"))
+        self.trusted_proxies = parse_networks(env.get("TRUSTED_PROXIES", DEFAULT_TRUSTED_PROXIES))
         s = self.site
         default_streams = ",".join(
             [
@@ -182,32 +194,102 @@ def create_app(
         Limiter(window_s=86400, overall=settings.trials_per_day),
     )
     trial_answers = Memo(settings.trial_cache_s)
-    running = {"trials": 0, "sockets": 0}
+    running = {"trials": 0, "sockets": 0, "uploads": 0}
+    app.state.running = running
+    socket_owners: dict[str, int] = {}
     max_body = MAX_BODY_BYTES if settings.uploads else SMALL_BODY_BYTES
     headers = security_headers(settings.grafana_url) if settings.showroom else {}
 
-    @app.middleware("http")
-    async def guard(request: Request, call_next):
-        if request.method in ("POST", "PUT", "PATCH"):
-            length = request.headers.get("content-length", "")
-            if not length.isdigit() and "transfer-encoding" in request.headers:
-                return JSONResponse({"detail": "falta Content-Length"}, status_code=411)
-            if length.isdigit() and int(length) > max_body:
-                return JSONResponse({"detail": "la petición es demasiado grande"}, status_code=413)
-        response = await call_next(request)
-        response.headers.update(headers)
-        return response
+    trial_path = "/api/vision/ensayos"
+
+    def who(connection: Any) -> str:
+        return visitor(connection, settings.trusted_proxies)
+
+    class Guard:
+        """Pure ASGI so the body can be refused before it is read and cut while it is read."""
+
+        def __init__(self, inner: Any) -> None:
+            self.inner = inner
+
+        async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+            if scope["type"] != "http":
+                await self.inner(scope, receive, send)
+                return
+
+            async def reply(response: JSONResponse) -> None:
+                response.headers.update(headers)
+                await response(scope, receive, send)
+
+            async def add_headers(message: Any) -> None:
+                if message["type"] == "http.response.start" and headers:
+                    out = MutableHeaders(scope=message)
+                    for key, value in headers.items():
+                        out[key] = value
+                await send(message)
+
+            request = Request(scope)
+            slot = False
+            cap = max_body if request.url.path == trial_path else SMALL_BODY_BYTES
+            if request.method in ("POST", "PUT", "PATCH"):
+                length = request.headers.get("content-length", "")
+                if not length.isdigit() and "transfer-encoding" in request.headers:
+                    return await reply(JSONResponse({"detail": "falta Content-Length"}, status_code=411))
+                if length.isdigit() and int(length) > cap:
+                    return await reply(
+                        JSONResponse({"detail": "la petición es demasiado grande"}, status_code=413)
+                    )
+                if length.isdigit() and int(length) > SMALL_BODY_BYTES:
+                    # A big body: say no before reading a byte of it.
+                    if refused := refuse_big_upload(request):
+                        return await reply(refused)
+                    running["uploads"] += 1
+                    slot = True
+            seen = 0
+
+            async def bounded() -> Any:
+                nonlocal seen
+                message = await receive()
+                if message["type"] == "http.request":
+                    seen += len(message.get("body", b""))
+                    if seen > cap:  # the header lied or was missing
+                        raise HTTPException(413, "la petición es demasiado grande")
+                return message
+
+            try:
+                await self.inner(scope, bounded, add_headers)
+            finally:
+                if slot:
+                    running["uploads"] -= 1
+
+    def refuse_big_upload(request: Request) -> JSONResponse | None:
+        """429 for a big upload that would be refused anyway, or that does not fit now."""
+        retry = {"Retry-After": "10"}
+        if settings.uploads_at_once and running["uploads"] >= settings.uploads_at_once:
+            body = {"ok": False, "detail": "Hay otra subida en curso: prueba en unos segundos"}
+            return JSONResponse(body, status_code=429, headers=retry)
+        if settings.trials_at_once and running["trials"] >= settings.trials_at_once:
+            body = {"ok": False, "detail": "El inspector está con otro análisis: prueba en unos segundos"}
+            return JSONResponse(body, status_code=429, headers=retry)
+        visitor_id = who(request)
+        wait = max(limiter.wait(visitor_id, take=False) for limiter in trial_limits)
+        if wait > 0:
+            detail = f"El análisis disponible de nuevo en {int(wait) + 1} s"
+            body = {"ok": False, "detail": detail, "retry_after_s": wait}
+            return JSONResponse(body, status_code=429, headers={"Retry-After": str(int(wait) + 1)})
+        return None
+
+    app.add_middleware(Guard)
 
     def not_in_showroom(what: str) -> None:
         if settings.showroom:
             raise HTTPException(403, f"{what} no está disponible en la demo pública")
 
     def ration(limiters: tuple[Limiter, ...], request: Request, what: str) -> JSONResponse | None:
-        who = visitor(request)
-        wait = max(limiter.wait(who, take=False) for limiter in limiters)
+        owner = who(request)
+        wait = max(limiter.wait(owner, take=False) for limiter in limiters)
         if wait <= 0:
             for limiter in limiters:
-                limiter.wait(who)
+                limiter.wait(owner)
             return None
         detail = f"{what} disponible de nuevo en {int(wait) + 1} s"
         body = {"ok": False, "detail": detail, "retry_after_s": wait}
@@ -479,8 +561,13 @@ def create_app(
         if running["sockets"] >= settings.max_sockets:
             await socket.close(code=1013)  # try again later
             return
+        owner = who(socket)
+        if settings.sockets_per_visitor and socket_owners.get(owner, 0) >= settings.sockets_per_visitor:
+            await socket.close(code=1013)  # this visitor already has its share
+            return
         await socket.accept()
         running["sockets"] += 1
+        socket_owners[owner] = socket_owners.get(owner, 0) + 1
         queue = live.listen()
         try:
             await socket.send_json({"type": "snapshot", **live.snapshot()})
@@ -492,6 +579,10 @@ def create_app(
             pass
         finally:
             running["sockets"] -= 1
+            if socket_owners[owner] <= 1:
+                del socket_owners[owner]
+            else:
+                socket_owners[owner] -= 1
             live.forget(queue)
 
     if settings.web_dir and Path(settings.web_dir, "index.html").exists():
