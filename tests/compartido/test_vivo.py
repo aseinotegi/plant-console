@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from plant_console.live import Live, matches
+from plant_console.compartido.vivo import Live, matches
 
 
 def payload(value, **extra):
