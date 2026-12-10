@@ -620,3 +620,58 @@ table.services .num { text-align: right; white-space: nowrap; }
 .photo.natural { aspect-ratio: auto; object-fit: fill; border-radius: 0; }
 .photo-boxed .bounding-box { border-width: 2px; }
 .photo-boxed .bounding-box span { position: absolute; left: -2px; bottom: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--box-line); color: var(--box-ink); padding: 0 6px; font: 600 12px/1.6 var(--body); box-shadow: 0 0 0 1px var(--box-edge); }
+
+/* -- marcas de estado: forma + color + texto ---------------------------------------------- */
+.marca { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; flex: none; }
+.marca.g { width: 24px; height: 24px; vertical-align: -5px; }
+.m-alarma .f { fill: var(--alarm); }
+.m-alarma .t { fill: var(--onalarm); }
+.m-aviso .f { fill: var(--warn); }
+.m-aviso .t { fill: var(--onwarn); }
+.m-caducada .f { fill: none; stroke: var(--nodata); stroke-width: 1.6; }
+.m-caducada .t { stroke: var(--nodata); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.m-sindato .f { fill: none; stroke: var(--nodata); stroke-width: 1.6; stroke-dasharray: 2.5 2; }
+.m-sindato .t { fill: var(--nodata); }
+.m-ok .t { fill: none; stroke: var(--ink2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-normal .f { fill: none; stroke: var(--ink3); stroke-width: 1.6; }
+.estado { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-meta); font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; color: var(--ink1); }
+
+/* -- indicador de señal ---------------------------------------------------------------------- */
+.senal { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.senal-cab { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.senal-cab .nombre { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.senal-cab .fuente { margin-left: auto; }
+.senal-valor { display: flex; align-items: baseline; gap: 6px; line-height: 1.1; }
+.senal-valor .num { font-size: var(--t-h1); font-weight: 650; letter-spacing: -0.02em; }
+.senal-valor .ud { color: var(--ink2); font-size: var(--t-body); }
+.senal-valor .marca { align-self: center; margin-right: 2px; }
+.senal.xl .senal-valor .num { font-size: var(--t-hero); }
+.senal.xl .senal-valor .ud { font-size: var(--t-h2); }
+.senal-pie { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--t-meta); color: var(--ink3); }
+.senal-pie .porque { color: var(--ink1); font-weight: 500; }
+.tag { font-family: var(--mono); font-size: var(--t-meta); font-weight: 600; color: var(--ink1); background: var(--bg2); border: 1px solid var(--line1); border-radius: var(--r1); padding: 1px 6px; white-space: nowrap; }
+.fuente { font-size: var(--t-meta); color: var(--ink3); border: 1px solid var(--line1); border-radius: var(--r1); padding: 0 6px; white-space: nowrap; }
+.analog { position: relative; height: 22px; margin-top: 2px; }
+.analog .pista { position: absolute; left: 0; right: 0; top: 8px; height: 8px; background: var(--inset); border: 1px solid var(--line1); border-radius: 2px; }
+.analog .normal { position: absolute; top: 8px; height: 8px; background: var(--line2); opacity: 0.55; }
+.analog .lim { position: absolute; top: 3px; height: 18px; width: 0; border-left: 2px solid var(--ink2); }
+.analog .punt { position: absolute; top: 0; width: 0; height: 22px; border-left: 3px solid var(--ink1); margin-left: -1px; }
+.analog .punt::before { content: ""; position: absolute; left: -7px; top: -1px; border: 5.5px solid transparent; border-top: 7px solid var(--ink1); }
+.analog-esc { display: flex; justify-content: space-between; font-size: var(--t-meta); color: var(--ink3); position: relative; height: 14px; }
+.analog-esc span.abs { position: absolute; transform: translateX(-50%); }
+.senal[data-estado="alarma"] .analog .punt { border-left-color: var(--alarm); }
+.senal[data-estado="alarma"] .analog .punt::before { border-top-color: var(--alarm); }
+.senal[data-estado="aviso"] .analog .punt { border-left-color: var(--warn); }
+.senal[data-estado="aviso"] .analog .punt::before { border-top-color: var(--warn); }
+.senal[data-estado="caducada"] .num, .senal[data-estado="caducada"] .ud,
+.senal[data-estado="sinconexion"] .num, .senal[data-estado="sinconexion"] .ud { color: var(--ink3); }
+.senal[data-estado="caducada"] .senal-valor .num,
+.senal[data-estado="sinconexion"] .senal-valor .num { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: var(--ink3); }
+.senal[data-estado="caducada"] .analog .punt,
+.senal[data-estado="sinconexion"] .analog .punt { border-left: 2px dashed var(--nodata); }
+.senal[data-estado="caducada"] .analog .punt::before,
+.senal[data-estado="sinconexion"] .analog .punt::before { display: none; }
+.senal[data-estado="caducada"] .senal-pie .porque, .senal[data-estado="sindato"] .senal-pie .porque,
+.senal[data-estado="sinconexion"] .senal-pie .porque { color: var(--ink2); }
+.senal[data-estado="sindato"] .num { color: var(--ink3); }
+.senal[data-estado="sindato"] .analog .pista { border-style: dashed; }
