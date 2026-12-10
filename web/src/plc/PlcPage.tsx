@@ -1,13 +1,12 @@
 import { useEffect } from "react";
 import { Badge, Card, Row } from "../compartido/bits";
 import { Chart, type Series } from "../compartido/Chart";
-import { DisturbanceButton } from "../historia/ProvocarSobrepresion";
+import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { ago, dec, show } from "../compartido/format";
 import { live as store, payloadOf, stamp, summary, useLive, useNow } from "../compartido/vivo";
 import { CLEAR_BAR, DB1, HIGH_BAR, T } from "../compartido/topics";
-import { Zone } from "../arquitectura/ArchitecturePage";
-import { useServices } from "../arquitectura/useServicios";
-import { useEscenario } from "../historia/useEscenario";
+import { Zone, useServices } from "../arquitectura";
+import { useEscenario } from "../compartido/useEscenario";
 
 const WINDOW_S = 300;
 const TRENDS = [T.pt104, T.pi104, T.ft104, T.tt104, T.lt101, T.p104Current];

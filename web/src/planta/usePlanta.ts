@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getPlanta } from "../compartido/api";
 import type { Plant } from "../compartido/tipos";
+import { getPlanta } from "./api";
 
 let cached: Promise<Plant> | null = null;
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getServicios } from "../compartido/api";
-import type { Service } from "../compartido/tipos";
+import { getServicios } from "./api";
+import type { Service } from "./tipos";
 
 /** El estado de los contenedores de la demo, cada 4 segundos. */
 export function useServices(): Service[] {

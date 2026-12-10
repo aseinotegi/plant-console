@@ -73,16 +73,12 @@ export interface Plant {
   paradas: { punto: Point; accion: "foto" | "valvula" | "carga"; equipo: string }[];
 }
 
-
-export interface Service {
-  nombre: string;
-  imagen: string;
-  redes: string[];
-  puertos: string[];
-  ips: string[];
-  visible: boolean;
-  tcp_ms: number | null;
-  tcp: string | null;
-  senal: { topic: string; valor: unknown; edad_s: number; ok: boolean } | null;
-  estado: "ok" | "degradado" | "caido" | "sin-datos";
+/** GET /api/escenario: lo que publica el simulador (fase del ciclo y perfil de presión de entrada). */
+export interface Escenario {
+  fase_s: number;
+  ciclo_s: number;
+  perturbacion_s: number;
+  valvula_cerrada?: boolean;
+  perfil: [number, number][];
 }
+

@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { Dot } from "../compartido/bits";
 import { Tour, useTour } from "./Tour";
 import { useLive } from "../compartido/vivo";
-import { ArchitecturePage } from "../arquitectura/ArchitecturePage";
-import { HistoryPage } from "../historico/HistoryPage";
-import { HomePage } from "../historia/HomePage";
-import { MqttPage } from "../mqtt/MqttPage";
-import { PlcPage } from "../plc/PlcPage";
-import { RobotPage } from "../planta/RobotPage";
-import { RulesPage } from "../reglas/RulesPage";
-import { SecurityPage } from "../seguridad/SecurityPage";
-import { UnsPage } from "../uns/UnsPage";
-import { VisionPage } from "../vision/VisionPage";
+import { ArchitecturePage } from "../arquitectura";
+import { HistoryPage } from "../historico";
+import { HomePage } from "../historia";
+import { MqttPage } from "../mqtt";
+import { PlcPage } from "../plc";
+import { RobotPage } from "../planta";
+import { RulesPage } from "../reglas";
+import { SecurityPage } from "../seguridad";
+import { UnsPage } from "../uns";
+import { VisionPage } from "../vision";
 
 const PAGES = [
   { path: "", label: "Inicio", page: HomePage },

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cicloDe, finDeLaPerturbacion, type Escenario } from "./ciclo.ts";
+import type { Escenario } from "../compartido/tipos.ts";
+import { cicloDe, finDeLaPerturbacion } from "./ciclo.ts";
 
 // El escenario real de la demo: 360 s de ciclo, la perturbación empieza a los 80 s.
 const demo: Escenario = {

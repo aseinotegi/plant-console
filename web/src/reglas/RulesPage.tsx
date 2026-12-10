@@ -3,7 +3,7 @@
 // The engine is the only judge: the console sends the whole set and shows its answer.
 
 import { useState } from "react";
-import { putReglas } from "../compartido/api";
+import { putReglas } from "./api";
 import { Badge, Card } from "../compartido/bits";
 import { dec, show, topicLabel } from "../compartido/format";
 import { type Entry, payloadOf, useLive } from "../compartido/vivo";

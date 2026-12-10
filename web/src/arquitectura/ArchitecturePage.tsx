@@ -2,7 +2,7 @@
 // they are wired: networks as zones, the broker in the middle.
 
 import { useState } from "react";
-import type { Service } from "../compartido/tipos";
+import type { Service } from "./tipos";
 import { useServices } from "./useServicios";
 import { Badge } from "../compartido/bits";
 import { dec } from "../compartido/format";

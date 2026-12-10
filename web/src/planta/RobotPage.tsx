@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Badge, Card, Row } from "../compartido/bits";
-import { DisturbanceButton } from "../historia/ProvocarSobrepresion";
+import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
 import { PlantMap } from "./PlantMap";
-import { Photo } from "../vision/Photo";
+import { Photo } from "../vision";
 import { ROBOT_STATE, ago, clock, dec, describe, qualityLabel, qualityTone, reasonLabel, show } from "../compartido/format";
 import { type Entry, payloadOf, stamp, useLive, useNow } from "../compartido/vivo";
 import type { Device, Plant } from "../compartido/tipos";

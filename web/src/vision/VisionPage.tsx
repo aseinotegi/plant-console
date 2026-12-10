@@ -2,7 +2,7 @@
 // session analytics. Repeated robot inspections are not a reproducible model evaluation.
 
 import { type ChangeEvent, useState } from "react";
-import { postEnsayo } from "../compartido/api";
+import { postEnsayo } from "./api";
 import { Badge, Card } from "../compartido/bits";
 import { InspectionImage } from "./InspectionImage";
 import { Photo } from "./Photo";

@@ -4,7 +4,7 @@
 // where it says it is, every instrument shows its last value.
 
 import { useRef } from "react";
-import { RouteBar, wayTo } from "../robot/RouteBar";
+import { RouteBar, wayTo } from "../robot";
 import { dec } from "../compartido/format";
 import { type Entry, payloadOf, useLive } from "../compartido/vivo";
 import type { Device, Plant, Point, Zone } from "../compartido/tipos";

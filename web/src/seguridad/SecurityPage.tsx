@@ -2,7 +2,7 @@
 // checks that try what must fail, live, against the real broker and rules engine.
 
 import { useState } from "react";
-import { postComprobacion } from "../compartido/api";
+import { postComprobacion } from "./api";
 import { Badge, Card } from "../compartido/bits";
 
 interface Control {

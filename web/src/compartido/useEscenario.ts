@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getEscenario } from "../compartido/api";
-import type { Escenario } from "./ciclo";
+import { getEscenario } from "./api";
+import type { Escenario } from "./tipos";
 
 /** El escenario del simulador (fase del ciclo y perfil de presión), una vez por segundo. */
 export function useEscenario(): Escenario | null {

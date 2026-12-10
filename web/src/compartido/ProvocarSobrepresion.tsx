@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { postPerturbacion } from "../compartido/api";
+import { postPerturbacion } from "./api";
 
 /** Demo only: starts the pressure surge now instead of waiting for the next one. */
 export function DisturbanceButton() {

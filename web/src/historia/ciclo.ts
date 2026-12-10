@@ -2,13 +2,7 @@
 // (/api/escenario): la fase del ciclo, su duración, el segundo en que empieza la perturbación
 // y el perfil de presión de entrada. Sin dependencias, para probarlo con node --test.
 
-export interface Escenario {
-  fase_s: number;
-  ciclo_s: number;
-  perturbacion_s: number;
-  valvula_cerrada?: boolean;
-  perfil: [number, number][];
-}
+import type { Escenario } from "../compartido/tipos.ts";
 
 export interface Ciclo {
   /** ¿Está la presión de entrada fuera de su valor base por la perturbación? */

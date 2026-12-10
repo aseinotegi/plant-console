@@ -3,14 +3,12 @@
 
 import { useState } from "react";
 import { Badge, Card } from "../compartido/bits";
-import { DisturbanceButton } from "./ProvocarSobrepresion";
-import { PlantMap } from "../planta/PlantMap";
+import { DisturbanceButton } from "../compartido/ProvocarSobrepresion";
+import { PlantMap, usePlant } from "../planta";
 import { dec, show } from "../compartido/format";
 import { payloadOf, useLive } from "../compartido/vivo";
-import { usePlant } from "../planta/usePlanta";
 import { T } from "../compartido/topics";
-import { useServices } from "../arquitectura/useServicios";
-import { ArchDiagram, type Mode, ModeToggle } from "../arquitectura/ArchitecturePage";
+import { useServices, ArchDiagram, type Mode, ModeToggle } from "../arquitectura";
 
 export function HomePage() {
   const live = useLive();
