@@ -53,3 +53,9 @@ test("los textos de la vista previa no usan «IA» ni superlativos", () => {
   const textos = [...html.matchAll(/content="([^"]*)"/g)].map((m) => m[1]).join(" ");
   assert.doesNotMatch(textos, /\bIA\b|inteligencia artificial|\b\w+ísim[oa]s?\b/i);
 });
+
+test("los textos de la vista previa dicen «computer vision»", () => {
+  const html = readFileSync(join(WEB, "index.html"), "utf8");
+  assert.match(html, /computer vision/);
+  assert.doesNotMatch(html, /visión por computador/);
+});
