@@ -2,6 +2,13 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.3.0 — 11/12/2026
+
+### Añadido
+- Al compartir el enlace de la demo (LinkedIn, WhatsApp…) sale una vista previa con título, descripción e imagen de la portada, en vez de «Consola de planta · Planta 1» a secas. La pestaña del navegador se llama «Sobrepresión en la línea 104, paso a paso».
+- La dirección pública se cambia al construir con `PUBLIC_URL`. Si no es una dirección http o https limpia, la compilación falla, para que no se pueda colar HTML en la página.
+(#16, PR #17)
+
 ## 1.2.2 — 10/12/2026
 
 ### Cambiado

@@ -49,3 +49,5 @@ La configuración (variables de entorno), el desarrollo en local y la estructura
 ## Licencia
 
 MIT · [Ander Sein](https://andersein.com). Las fotos reales que muestra vienen de Wikimedia Commons con su propia licencia, citada junto a cada una.
+
+La vista previa del enlace (etiquetas Open Graph y Twitter en `web/index.html`, imagen `web/public/vista-previa.png`, 1200x627, captura de la consola durante una sobrepresión) usa URLs absolutas: apuntan a `https://demo.andersein.com`, salvo que construyas con `PUBLIC_URL=https://tu.host` (sin barra final; ha de ser una dirección http(s) sin más, si no el build falla). La imagen de Docker se construye con el valor por defecto: aún no hay argumento de build para cambiarlo.
