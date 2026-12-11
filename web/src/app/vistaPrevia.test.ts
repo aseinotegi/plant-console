@@ -39,19 +39,19 @@ test("el HTML construido lleva las etiquetas de vista previa con URLs absolutas"
   assert.ok(meta(html, "property", "og:title"));
   assert.ok((meta(html, "property", "og:description") ?? "").length > 40);
   assert.equal(meta(html, "property", "og:url"), "https://demo.andersein.com/");
-  assert.equal(meta(html, "property", "og:image"), "https://demo.andersein.com/vista-previa.png");
+  assert.equal(meta(html, "property", "og:image"), "https://demo.andersein.com/vista-previa-grafana.png");
   assert.equal(meta(html, "property", "og:image:width"), "1200");
   assert.equal(meta(html, "property", "og:image:height"), "627");
   assert.equal(meta(html, "name", "twitter:card"), "summary_large_image");
-  assert.equal(meta(html, "name", "twitter:image"), "https://demo.andersein.com/vista-previa.png");
+  assert.equal(meta(html, "name", "twitter:image"), "https://demo.andersein.com/vista-previa-grafana.png");
   assert.ok(meta(html, "name", "description"));
   assert.ok(!html.includes("%PUBLIC_URL%"), "no debe quedar ningún marcador sin sustituir");
-  assert.ok(existsSync(join(salida, "vista-previa.png")), "la imagen se sirve desde la raíz");
+  assert.ok(existsSync(join(salida, "vista-previa-grafana.png")), "la imagen se sirve desde la raíz");
 });
 
 test("PUBLIC_URL cambia la dirección base, también con barra final", () => {
   const html = readFileSync(join(construir("https://otra.example.org/"), "index.html"), "utf8");
-  assert.equal(meta(html, "property", "og:image"), "https://otra.example.org/vista-previa.png");
+  assert.equal(meta(html, "property", "og:image"), "https://otra.example.org/vista-previa-grafana.png");
   assert.equal(meta(html, "property", "og:url"), "https://otra.example.org/");
 });
 
@@ -78,5 +78,5 @@ test("PUBLIC_URL con comillas, etiquetas, esquema ajeno o no válida hace fallar
 
 test("PUBLIC_URL se inserta literal, sin interpretar $& ni $'", () => {
   const html = readFileSync(join(construir("https://x.example/$&/$'"), "index.html"), "utf8");
-  assert.equal(meta(html, "property", "og:image"), "https://x.example/$&/$'/vista-previa.png");
+  assert.equal(meta(html, "property", "og:image"), "https://x.example/$&/$'/vista-previa-grafana.png");
 });
