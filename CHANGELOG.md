@@ -2,6 +2,12 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.3.1 — 11/12/2026
+
+### Cambiado
+- La imagen de la vista previa del enlace es ahora una captura del Grafana público con dos sobrepresiones: la presión del PLC y la de la cámara, la alarma y la válvula cerrada por el robot. LinkedIn no deja poner imagen y enlace en el mismo post, así que la imagen tiene que salir de la vista previa. El fichero tiene nombre nuevo para que no salga la imagen vieja de la caché.
+(#18, PR #19)
+
 ## 1.3.0 — 11/12/2026
 
 ### Añadido
