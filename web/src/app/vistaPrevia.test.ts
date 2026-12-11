@@ -13,13 +13,20 @@ const carpetas: string[] = [];
 after(() => carpetas.forEach((c) => rmSync(c, { recursive: true, force: true })));
 
 function construir(publicUrl?: string): string {
+  return lanzar(publicUrl).salida;
+}
+function lanzar(publicUrl?: string): { salida: string; error?: string } {
   const salida = mkdtempSync(join(tmpdir(), "vista-previa-"));
   carpetas.push(salida);
   const env = { ...process.env };
   delete env.PUBLIC_URL;
   if (publicUrl) env.PUBLIC_URL = publicUrl;
-  execFileSync(join(WEB, "node_modules/.bin/vite"), ["build", "--outDir", salida, "--emptyOutDir"], { cwd: WEB, env, stdio: "pipe" });
-  return salida;
+  try {
+    execFileSync(join(WEB, "node_modules/.bin/vite"), ["build", "--outDir", salida, "--emptyOutDir"], { cwd: WEB, env, stdio: "pipe" });
+    return { salida };
+  } catch (e) {
+    return { salida, error: String((e as { stderr?: Buffer }).stderr ?? e) };
+  }
 }
 const meta = (html: string, clave: string, nombre: string): string | undefined =>
   new RegExp(`<meta\\s+${clave}="${nombre}"\\s+content="([^"]*)"`, "s").exec(html)?.[1];
@@ -58,4 +65,18 @@ test("los textos de la vista previa dicen «computer vision»", () => {
   const html = readFileSync(join(WEB, "index.html"), "utf8");
   assert.match(html, /computer vision/);
   assert.doesNotMatch(html, /visión por computador/);
+});
+
+test("PUBLIC_URL con comillas, etiquetas, esquema ajeno o no válida hace fallar el build", () => {
+  for (const malo of ['https://x.example"><script>alert(1)</script>', "javascript:alert(1)", "https://x.example/<b>", "ftp://x.example", "no es una url"]) {
+    const { salida, error } = lanzar(malo);
+    assert.ok(error, `debía fallar con ${malo}`);
+    assert.match(error, /PUBLIC_URL/);
+    assert.ok(!existsSync(join(salida, "index.html")), `no debe generar HTML con ${malo}`);
+  }
+});
+
+test("PUBLIC_URL se inserta literal, sin interpretar $& ni $'", () => {
+  const html = readFileSync(join(construir("https://x.example/$&/$'"), "index.html"), "utf8");
+  assert.equal(meta(html, "property", "og:image"), "https://x.example/$&/$'/vista-previa.png");
 });
