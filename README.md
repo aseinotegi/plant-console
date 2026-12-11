@@ -119,6 +119,8 @@ web/src/                      one folder per domain, each with its page, API cal
   planta/ robot/ vision/ reglas/ plc/ uns/ mqtt/ historico/ arquitectura/ seguridad/
 ```
 
+The link preview (Open Graph and Twitter tags in `web/index.html`, image `web/public/vista-previa.png`, 1200x627, a capture of the console during an overpressure) uses absolute URLs: they point to `https://demo.andersein.com` unless you build with `PUBLIC_URL=https://your.host` (no trailing slash).
+
 Web tests use Node's own runner, no extra dependency: `cd web && node --test "src/**/*.test.ts"`.
 
 ## Fonts
