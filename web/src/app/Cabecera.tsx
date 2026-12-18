@@ -1,5 +1,5 @@
 import { useConexion } from "../compartido/useLectura";
-import { RUTAS, type Ruta } from "./rutas";
+import { RUTAS, type Ruta, WEB } from "./rutas";
 
 function Conexion() {
   const c = useConexion();
@@ -25,7 +25,7 @@ export function Cabecera({ actual, onAyuda }: { actual: string; onAyuda: () => v
   );
   return (
     <header className="sup">
-      <a className="marca-as" href="https://andersein.com" aria-label="Ander Sein, volver a la web" title="Volver a andersein.com">
+      <a className="marca-as" href={WEB} aria-label="Ander Sein, volver a la web" title="Volver a andersein.com">
         <i className="burb" aria-hidden="true">
           AS
         </i>

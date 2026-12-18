@@ -2,6 +2,12 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.5.0 — 18/12/2026
+
+### Añadido
+- Encima de cada página hay un enlace de vuelta a la parada de andersein.com que cuenta eso mismo: Visión lleva a «Qué es y cuánto marca», PLC a «El PLC dice lo suyo», y así las ocho. Desde la portada lleva a la ronda entera. Las ocho páginas del menú y las ocho paradas de la web se corresponden una a una.
+(PR #21)
+
 ## 1.4.0 — 18/12/2026
 
 ### Cambiado
