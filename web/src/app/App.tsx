@@ -14,6 +14,7 @@ import { BandaEstado } from "./BandaEstado";
 import { Cabecera } from "./Cabecera";
 import { TabsMovil } from "./TabsMovil";
 import { Tour, useTour } from "./Tour";
+import { VueltaALaWeb } from "./VueltaALaWeb";
 
 const PAGINAS: Record<string, () => JSX.Element | null> = {
   "": HomePage,
@@ -53,6 +54,7 @@ export function App() {
       <Cabecera actual={actual} onAyuda={tour.start} />
       <BandaEstado />
       <main className="pagina">
+        <VueltaALaWeb actual={actual} />
         <Pagina />
       </main>
       <TabsMovil actual={actual} />

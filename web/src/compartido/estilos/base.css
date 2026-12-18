@@ -52,6 +52,11 @@ p { margin: 0 0 8px; }
 .ayuda { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line2); background: none; color: var(--ink2); font: 600 14px var(--body); cursor: pointer; }
 .ayuda:hover { color: var(--ink1); }
 .pagina { max-width: 1232px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
+/* El camino de vuelta: encima de cada página, la parada de la web que cuenta lo mismo. */
+.vuelta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s3); width: fit-content; max-width: 100%; margin: calc(-1 * var(--s2)) 0 var(--s3); font: 500 11.5px/1.5 var(--mono); color: var(--ink3); text-decoration: none; }
+.vuelta b { font-weight: 500; color: var(--ink2); }
+.vuelta:hover { text-decoration: none; }
+.vuelta:hover b, .vuelta:hover span { color: var(--ink1); }
 .banda { display: flex; align-items: center; gap: var(--s3); padding: 10px var(--s5); background: var(--alarmbg); border-bottom: 1px solid var(--alarm); color: var(--ink1); }
 .banda b { font-weight: 650; }
 .banda .paso-ahora { margin-left: auto; white-space: nowrap; }
