@@ -125,7 +125,7 @@ Web tests use Node's own runner, no extra dependency: `cd web && node --test "sr
 
 ## Fonts
 
-Inter (SIL Open Font License 1.1, `web/public/fonts/OFL.txt`) is served by the console itself from `/fonts/`, so the page loads nothing from a CDN.
+Inter for running text, Montserrat for titles and JetBrains Mono for anything that is data (values, times, instrument tags, the menu). The last two are the typefaces of andersein.com, so the demo and the site read as one thing. All three are under the SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) and are served by the console itself from `/fonts/`, so the page loads nothing from a CDN.
 
 
 ## License

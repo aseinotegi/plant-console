@@ -14,6 +14,7 @@ import { leeGemini, lecturaDePunto, rotuloDeEstado, rotuloDePerfil } from "./rot
 import { type Lectura, resumir } from "./sesion";
 import { SesionDeVision } from "./SesionDeVision";
 import { TuFoto } from "./TuFoto";
+import { Etiqueta } from "../compartido/Etiqueta";
 
 const PUNTO_INICIAL = "PI-104";
 
@@ -116,7 +117,7 @@ export function VisionPage() {
             const m = marcaDe(r.p.quality);
             return (
               <button key={id} className="punto" aria-current={id === actual ? "true" : undefined} onClick={() => (setElegido(id), setArchivo(null))}>
-                <span className="tag">{id}</span>
+                <Etiqueta codigo={id} />
                 <span />
                 <span className="val">
                   {m && <Marca tipo={m} />}

@@ -1,6 +1,13 @@
 Inter 4.1, subconjunto latino (inter-latin.woff2).
 Copyright (c) The Inter Project Authors (https://github.com/rsms/inter)
 
+Montserrat, variable, subconjunto latino (montserrat-var.woff2).
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+
+JetBrains Mono, variable, subconjunto latino (jetbrains-mono-var.woff2).
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Las tres familias se distribuyen con la misma licencia:
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org

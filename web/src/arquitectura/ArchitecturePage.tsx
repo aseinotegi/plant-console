@@ -134,7 +134,7 @@ export function ArchDiagram({ services, mode }: { services: Service[]; mode: Mod
         return (
           <g key={b.id} className={`svc ${b.kind ?? ""} ${plain ? "" : `st-${state}`} ${mode !== "todo" && !inFlow.has(b.id) ? "dim" : ""}`} transform={`translate(${b.x - w / 2},${b.y - 22})`}>
             {b.kind === "fw" && <title>Referencia de planta; en la demo lo hacen las redes Docker</title>}
-            <rect width={w} height={44} rx={8} />
+            <rect width={w} height={44} />
             {!plain && <circle cx={16} cy={22} r={5} className={`state ${state}`} />}
             <text x={x} y={20} className="svc-name">
               {b.label}
@@ -222,7 +222,7 @@ export function ArchitecturePage() {
 export function Zone({ x = 10, y, w = 980, h, label }: { x?: number; y: number; w?: number; h: number; label: string }) {
   return (
     <g className={`zone ${label}`}>
-      <rect x={x} y={y} width={w} height={h} rx={10} />
+      <rect x={x} y={y} width={w} height={h} />
       <text x={x + 12} y={y + h - 10} className="zone-label">
         {label}
       </text>

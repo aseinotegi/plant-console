@@ -2,6 +2,7 @@ import { decimal } from "../compartido/numeros";
 import { rotuloDePerfil } from "./rotulos";
 import type { PoiConfig } from "./ensayo";
 import type { Sesion } from "./sesion";
+import { Etiqueta } from "../compartido/Etiqueta";
 
 const porcentaje = (f: number | null) => (f === null ? "—" : `${Math.round(f * 100)} %`);
 
@@ -50,7 +51,7 @@ export function SesionDeVision({ sesion, pois, grabadas }: { sesion: Sesion; poi
               {sesion.filas.map((f) => (
                 <tr key={f.poi}>
                   <td>
-                    <span className="tag">{f.poi}</span>
+                    <Etiqueta codigo={f.poi} />
                   </td>
                   <td className="opc">{rotuloDePerfil(pois[f.poi]?.profile)}</td>
                   <td className="n">{f.fotos}</td>

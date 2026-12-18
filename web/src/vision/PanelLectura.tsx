@@ -9,6 +9,7 @@ import { type Entry, type LiveStore, payloadOf, stamp, useNow } from "../compart
 import { valorCercano } from "../compartido/series";
 import { bonito, type PoiConfig, TOLERANCIA_FOTO_BAR } from "./ensayo";
 import { compararConPlc, rotuloDeEstado, rotuloDePerfil } from "./rotulos";
+import { Etiqueta } from "../compartido/Etiqueta";
 
 interface Props {
   live: LiveStore;
@@ -61,7 +62,7 @@ export function PanelLectura({ live, poi, cfg, config, entry, real, conRegla }: 
       <div className="bloque">
         <div className="lect-cab">
           <span>
-            <span className="tag">{poi}</span> <span className="suave">{cfg ? rotuloDePerfil(cfg.profile) : ""}</span>
+            <Etiqueta codigo={poi} /> <span className="suave">{cfg ? rotuloDePerfil(cfg.profile) : ""}</span>
           </span>
           <span className="meta">{t === undefined ? "" : hace(ahora - t)}</span>
         </div>

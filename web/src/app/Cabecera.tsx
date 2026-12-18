@@ -25,12 +25,13 @@ export function Cabecera({ actual, onAyuda }: { actual: string; onAyuda: () => v
   );
   return (
     <header className="sup">
+      <a className="marca-as" href="https://andersein.com" aria-label="Ander Sein, volver a la web" title="Volver a andersein.com">
+        <i className="burb" aria-hidden="true">
+          AS
+        </i>
+        <span>Ander Sein</span>
+      </a>
       <a className="planta-id" href="#/" aria-label="Historia, la portada" title="Historia">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 12h4M17 12h4" />
-          <path d="M7 7v10l5-5zM17 7v10l-5-5z" />
-          <path d="M12 12V5M9.5 5h5" />
-        </svg>
         Planta 1 <span>· Línea 104</span>
       </a>
       <nav className="nav" aria-label="Secciones" data-tour="pestanas">

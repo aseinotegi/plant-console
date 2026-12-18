@@ -6,6 +6,7 @@ import type { Estado } from "./edad";
 import { fueraDeEscala, marcasDeEscala, posicionEnEscala } from "./escala";
 import { decimal } from "./numeros";
 import { Marca } from "./Marca";
+import { Etiqueta } from "./Etiqueta";
 
 interface Props {
   etiqueta: string; // PT-104
@@ -35,7 +36,7 @@ export function Indicador({ etiqueta, nombre, fuente, valor, unidad, decimales, 
   return (
     <div className={`senal ${grande ? "xl" : ""}`} data-estado={estado}>
       <div className="senal-cab">
-        <span className="tag">{etiqueta}</span>
+        <Etiqueta codigo={etiqueta} />
         <span className="nombre">{nombre}</span>
         <span className="fuente">{fuente}</span>
       </div>
