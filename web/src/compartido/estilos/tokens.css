@@ -5,6 +5,11 @@
  *   ámbar     un aviso: algo que mirar, sin orden automática
  *   rojo      una alarma
  * Todos los colores salen de este bloque; el resto del archivo solo usa las fichas.
+ *
+ * La letra y la forma son las de andersein.com, para que la demo y la web se lean como una
+ * sola cosa: Montserrat en mayúsculas para los títulos, JetBrains Mono para lo que es dato
+ * (cifras, etiquetas de instrumento, horas, menú) y esquinas rectas. El texto corrido sigue
+ * en Inter, que se lee mejor en párrafos. Los colores de estado no cambian.
  * Las parejas de texto y fondo se comprueban en web/src/compartido/contraste.test.ts.
  */
 :root {
@@ -36,11 +41,12 @@
   --sombra: 0 12px 32px rgba(0, 0, 0, 0.5);
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  --r1: 4px; --r2: 8px;
+  --r1: 0; --r2: 0;    /* esquinas rectas; lo redondo de verdad (un piloto, una burbuja) lleva 50% */
   --t-meta: 12px; --t-body: 14px; --t-lead: 16px; --t-h2: 20px; --t-h1: 28px; --t-hero: 44px;
 
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --display: "Montserrat", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   color-scheme: dark;
 }
 
@@ -48,6 +54,22 @@
   font-family: "Inter";
   src: url("/fonts/inter-latin.woff2") format("woff2");
   font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
   font-style: normal;
   font-display: swap;
 }

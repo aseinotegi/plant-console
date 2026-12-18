@@ -2,6 +2,20 @@
 
 Qué cambia en cada versión y por qué, para quien usa la consola. Formato: [semver](https://semver.org/lang/es/).
 
+## 1.4.0 — 18/12/2026
+
+### Cambiado
+- La consola habla con la misma voz que andersein.com, para que quien llega desde la web note que sigue en el mismo sitio: títulos en Montserrat en mayúsculas, y en JetBrains Mono lo que es dato (cifras, horas, etiquetas de instrumento, menú y botones). El texto corrido sigue en Inter. Las esquinas pasan a ser rectas.
+- Cada etiqueta de instrumento lleva delante su burbuja ISA con las letras de función (PT, PI, EXT…), en gris. Los colores de estado no cambian: gris lo normal, cian lo que se pulsa, ámbar un aviso, rojo una alarma.
+
+### Añadido
+- La cabecera empieza con la burbuja «AS · Ander Sein», que lleva de vuelta a andersein.com. Antes no había forma de volver a la web desde la demo.
+
+### Arreglado
+- Entre 721 y unos 1.215 px de ancho la cabecera no cabía y la página entera se podía desplazar de lado. Ahora se aprieta por pasos y, en una tableta en vertical, el menú se desliza dentro de la cabecera.
+- En el móvil, la cabecera de Arquitectura salta de línea en vez de salirse de la pantalla.
+(PR #20)
+
 ## 1.3.1 — 11/12/2026
 
 ### Cambiado

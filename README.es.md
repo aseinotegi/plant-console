@@ -42,7 +42,7 @@ docker compose up --build      # y abre http://localhost:8000
 - **Sin ficheros y sin simulador.** Las reglas van al motor por MQTT y el motor contesta; el plano y las fotos salen del servidor del propio robot. La consola nunca llega a la planta simulada ni a su PLC.
 - **Un contenedor, de solo lectura.** Vite construye la aplicación y FastAPI la sirve junto con la API. Sin librerías de gráficas ni de estado: una gráfica SVG pequeña y un store sobre `useSyncExternalStore`.
 
-El aspecto sigue la práctica de las HMI de alto rendimiento (ISA-101): la planta en grises tranquilos y color solo donde significa algo. Cian es dato en vivo, ámbar un aviso, rojo una alarma.
+El aspecto sigue la práctica de las HMI de alto rendimiento (ISA-101): la planta en grises tranquilos y color solo donde significa algo. Cian es dato en vivo, ámbar un aviso, rojo una alarma. La letra es la de andersein.com (Montserrat en los títulos, JetBrains Mono en lo que es dato) e Inter en el texto corrido; las tres las sirve la propia consola, sin CDN.
 
 La configuración (variables de entorno), el desarrollo en local y la estructura del código están en el [README en inglés](README.md#configuration).
 
